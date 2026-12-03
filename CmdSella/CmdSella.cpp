@@ -12,11 +12,18 @@
 #include <utility>
 
 #include "BlockUtils.h"
+#include "BravaisHeirarchy.h"
+#include "CmdSellaControls.h"
+#include "ConventionalCell.h"
+#include "DeloneFitFiltering.h"
+#include "DeloneParentageTest.h"
 #include "ExpandAcrossBoundaryZeros.h"
 #include "FileOperations.h"
 #include "DeloneFitResults.h"
 #include "GetDate.h"
 #include "GenerateLatticeTypeExamples.h"
+#include "GrimmerDeloneTree.h"
+#include "GrimmerTree.h"
 #include "HelpSella.h"
 #include "InputHandler.h"
 #include "LRL_Cell_Degrees.h"
@@ -54,7 +61,7 @@
 
 
 #include "StoreResults.h"
-#include "../SellaLib/RemediatedFit.h"
+#include "RemediatedFit.h"
 
 
 
@@ -558,7 +565,7 @@ int main(int argc, char* argv[])
    }
    Sella::SetUseFaceCrossed(controls.shouldUseFaceCrossed());
    Sella::SetUseConeFit(controls.shouldUseConeFit());
-   if (Sella::GetUseFaceCrossed()) {
+   if (Sella::GetUseFaceCrossed() && controls.shouldDebug()) {
       const size_t problems = VerifyFaceCrossedArrangements(std::cout);
       std::cout << "; FACECROSSED on: " << CountFaceCrossedArrangements()
          << " face arrangements for 11 types, "

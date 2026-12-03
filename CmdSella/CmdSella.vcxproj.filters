@@ -34,21 +34,22 @@
     <ClInclude Include="ExploreReductionTies.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="CompareBoundaryTransformsTest.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="CheckABReflection.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="../SellaLib/TestRemediationOnBoundaryCandidates.h">
+    <ClInclude Include="TestRemediationOnBoundaryCandidates.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="../SellaLib/RemediatedFit.h">
+    <ClInclude Include="RemediatedFit.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="DirectClassify.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="../SellaLib/TestHarness.h">
+    <ClInclude Include="TestHarness.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="HelpSella.h">

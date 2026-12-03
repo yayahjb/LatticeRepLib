@@ -86,7 +86,7 @@
     <ClCompile Include="C3_FromD7.cpp" />
     <ClCompile Include="D7_FromB4.cpp" />
     <ClCompile Include="D7_FromC3.cpp" />
-    <ClCompile Include="VCPVector.cpp" />
+    <ClCompile Include="VCPVector..cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BasisBase.h" />

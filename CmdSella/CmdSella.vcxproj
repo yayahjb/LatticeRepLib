@@ -145,7 +145,7 @@
   <ItemGroup>
     <ClCompile Include="CmdSella.cpp" />
     <ClCompile Include="Cmdsellatests.cpp" />
-    <ClCompile Include="VCPVector.cpp" />
+    <ClCompile Include="VCPVector..cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\InputHandler\InputHandler.vcxproj">
@@ -163,14 +163,15 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="CheckABReflection.h" />
+    <ClInclude Include="CompareBoundaryTransformsTest.h" />
     <ClInclude Include="DirectClassify.h" />
     <ClInclude Include="ExpandAcrossBoundaryZeros.h" />
     <ClInclude Include="ExploreReductionTies.h" />
     <ClInclude Include="FlexibleSellaTestMode.h" />
     <ClInclude Include="HelpSella.h" />
-    <ClInclude Include="../SellaLib/RemediatedFit.h" />
-    <ClInclude Include="../SellaLib/TestHarness.h" />
-    <ClInclude Include="../SellaLib/TestRemediationOnBoundaryCandidates.h" />
+    <ClInclude Include="RemediatedFit.h" />
+    <ClInclude Include="TestHarness.h" />
+    <ClInclude Include="TestRemediationOnBoundaryCandidates.h" />
     <ClInclude Include="VCPVector.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

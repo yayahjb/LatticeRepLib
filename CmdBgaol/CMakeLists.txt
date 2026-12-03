@@ -27,6 +27,7 @@ add_executable(CmdBgaol
   ${LRL_INPUT_DIR}/InputHandler.cpp
   CmdBgaolControls.h
   run_command.h
+  fortran_g.hpp
   ${LRL_INPUT_DIR}/InputHandler.h
 )
 target_include_directories(CmdBgaol PRIVATE ${LRL_INCLUDE_DIRS})

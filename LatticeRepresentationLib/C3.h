@@ -1,6 +1,4 @@
-#ifdef _MSC_VER
 #pragma warning (disable: 4100) // Visual Studio --  unreferenced formal parameter
-#endif
 
 #ifndef C3_H
 #define C3_H

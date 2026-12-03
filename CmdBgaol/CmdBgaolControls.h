@@ -19,6 +19,7 @@ public:
       os << "; CmdBGAOL Controls" << std::endl;
       os << ";   from the web " << ((ctrl.hasWebInput) ? "true" : "false") << std::endl;
       os << "; showDetails " << ((ctrl.showDetails) ? "true" : "false") << std::endl;
+      os << "; compact output " << ((ctrl.compactOutput) ? "true" : "false") << std::endl;
       os << "; blocksize = " << ctrl.blocksize << std::endl;
       os << "; blockstart = " << ctrl.blockstart << std::endl;
       os << "; sigmas = ";
@@ -48,6 +49,12 @@ public:
          }
       );
 
+      InputHandler::registerHandler("COMPACT", .35,
+         [this](BaseControlVariables&, const std::string& value) {
+            compactOutput = (value == "1" || LRL_StringTools::strToupper(value) == "TRUE" || value.empty());
+         }
+      );
+
       InputHandler::registerHandler("SIGMAS", .5,
          [this](BaseControlVariables&, const std::string& value) {
             setSigmas(value);
@@ -57,6 +64,7 @@ public:
 
    bool shouldShowDetails() const { return showDetails; }
    bool getHasWebInput() const { return hasWebInput; }
+   bool showCompactOutput() const { return compactOutput; }
    void setWebRun(bool webInput) { hasWebInput = webInput; }
 
    // Decode the first 6 floating point values (separated by blanks and/or commas).
@@ -108,6 +116,7 @@ private:
    size_t blockstart = 0;
    bool showDetails = false;
    bool hasWebInput = false;
+   bool compactOutput = false;
    std::vector<double> sigmas;
 };
 
