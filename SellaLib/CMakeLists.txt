@@ -7,6 +7,16 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+# Project reference: LatticeRepresentationLib
+if(NOT TARGET LatticeRepresentationLib)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib" "${CMAKE_CURRENT_BINARY_DIR}/ref_LatticeRepresentationLib")
+endif()
+
+# Project reference: LRLTools
+if(NOT TARGET LRLTools)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools" "${CMAKE_CURRENT_BINARY_DIR}/ref_LRLTools")
+endif()
+
 add_library(SellaLib STATIC
     BravaisHeirarchy.cpp
     DeloneFitComputation.cpp
@@ -24,7 +34,7 @@ add_library(SellaLib STATIC
     DiagnoseO1BCoverage.h
     DiagnoseO2Gap.h
     FaceCrossedArrangements.h
-    FlexibleSellaTestMode.h
+    ../CmdSella/FlexibleSellaTestMode.h
     framework.h
     GrimmerDeloneTree.h
     GrimmerTree.h
@@ -32,7 +42,7 @@ add_library(SellaLib STATIC
     RemediatedFit.h
     SearchBoundaryNeighborsByTransform.h
     Sella.h
-    TestHarness.h
+    ../CmdSella/TestHarness.h
 )
 
 set_target_properties(SellaLib PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -40,6 +50,7 @@ set_target_properties(SellaLib PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(SellaLib PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 
 target_include_directories(SellaLib PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/.
     ${CMAKE_CURRENT_SOURCE_DIR}/../InputHandler
     ${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools
     ${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib
@@ -55,6 +66,4 @@ if(NOT MSVC)
   target_compile_options(SellaLib PRIVATE -Wall)
 endif()
 
-# TODO(vcxproj2cmake): referenced project 'LatticeRepresentationLib' (../LatticeRepresentationLib/LatticeRepresentationLib.vcxproj) was not converted together
-# TODO(vcxproj2cmake): referenced project 'LRL_Tools' (../LRL_Tools/LRL_Tools.vcxproj) was not converted together
-target_link_libraries(SellaLib PUBLIC LatticeRepresentationLib LRL_Tools)
+target_link_libraries(SellaLib PUBLIC LatticeRepresentationLib LRLTools)

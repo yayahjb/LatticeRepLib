@@ -7,18 +7,11 @@
 #include "CmdBgaolControls.h"
 #include "ProgramSetup.h"
 #include "run_command.h"
-#include "fortran_g.hpp"
 
 static const double pi = 4.0 * atan(1.0);
 
-const std::vector<double> sigmas_default =
-      { .2, .2, .2, .3, .3, .3};
-
-std::vector<std::string> errors;
-
 void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
 
-   int ii;
    char buffer[6 * 32];  // ample space for six formatted doubles
 
    const std::string lattice = cell.getLatticeType();
@@ -34,52 +27,18 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
   const std::string bgaolpath = "../BGAOL/bgaol";
 #endif
 
-   std::snprintf(buffer, sizeof(buffer),
+   std::snprintf(buffer, sizeof buffer,
               "%12.3g %12.3g %12.3g %12.3g %12.3g %12.3g",
               a, b, c, alpha, beta, gamma);
 
-   std::cout << "buffer" << buffer << std::endl;
-
    std::string cv = buffer;
 
-   std::vector<double> sigmas = controls.getSigmas();
-
-   //std::cout << "sigmas.empty()" << sigmas.empty() << std::endl;  
-
-   if (sigmas.empty()){
-      for (ii=0; ii<6; ii++) {
-        sigmas.push_back(sigmas_default[ii]);
-      }
-   }
-   std::cout << "; sigmas " ;
-   for (ii=0; ii < sigmas.size(); ii++) {
-       std::cout << sigmas[ii];
-   }
-   std::cout << std::endl;
-
-   std::vector<std::string> errors;
-
-   for (ii=0; ii < 6; ii++) {;
-      if (ii < sigmas.size() || sigmas[ii]>= 0.) 
-        errors.push_back(fortran_g(sigmas[ii],12,3));
-   }
-
-   std::cout << "errors" << errors[0] << errors[1] << errors[2] << \
-                            errors[3] << errors[4] << errors[5] << std::endl;
-
-   std::cout << "latticearg" << \
-      (controls.showCompactOutput()?"COMPACT \n":"") << \
-         lattice << "\n"<<  cv << "\n" << \
-         errors[0]<<" "<<errors[1]<<" "+errors[2]<<" "<< \
-         errors[3]<<" "<<errors[4]<<" "<<errors[5] << std::endl;
+   const std::vector<double> sigmas = controls.getSigmas();
 
    Result r = run_command(
          bgaolpath,
          {},
-         (controls.showCompactOutput()?"COMPACT \n":"") + \
-         lattice + "\n"+  cv + "\n" + \
-         errors[0]+" "+errors[1]+" "+errors[2]+" "+ \
-         errors[3]+" "+errors[4]+" "+errors[5] +"\n", \
+         lattice + "\n"+  cv + "\n" +".2 .2 .2 .3 .3 .3" +"\n",
          false);
 
    if (r.exit_code != 0) {

@@ -7,6 +7,16 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+# Project reference: LatticeRepresentationLib
+if(NOT TARGET LatticeRepresentationLib)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib" "${CMAKE_CURRENT_BINARY_DIR}/ref_LatticeRepresentationLib")
+endif()
+
+# Project reference: LRLTools
+if(NOT TARGET LRLTools)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools" "${CMAKE_CURRENT_BINARY_DIR}/ref_LRLTools")
+endif()
+
 add_library(InputHandler STATIC
     ControlFeature.cpp
     InputHandler.cpp
@@ -25,6 +35,7 @@ set_target_properties(InputHandler PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(InputHandler PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 
 target_include_directories(InputHandler PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/.
     ${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools
     ${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib
 )
@@ -39,6 +50,4 @@ if(NOT MSVC)
   target_compile_options(InputHandler PRIVATE -Wall)
 endif()
 
-# TODO(vcxproj2cmake): referenced project 'LatticeRepresentationLib' (../LatticeRepresentationLib/LatticeRepresentationLib.vcxproj) was not converted together
-# TODO(vcxproj2cmake): referenced project 'LRL_Tools' (../LRL_Tools/LRL_Tools.vcxproj) was not converted together
-target_link_libraries(InputHandler PUBLIC LatticeRepresentationLib LRL_Tools)
+target_link_libraries(InputHandler PUBLIC LatticeRepresentationLib LRLTools)

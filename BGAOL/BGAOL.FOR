@@ -1797,6 +1797,8 @@ C----------------------------------------------------------------------C
         GO TO 1000
       ENDIF
 
+
+CmdBgaol
 C      MODEC = INPUTLINE(2:2)
 C      TITLE = INPUTLINE(3:102)
 
