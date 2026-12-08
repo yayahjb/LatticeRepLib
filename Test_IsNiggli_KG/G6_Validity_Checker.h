@@ -12,7 +12,7 @@
 #include <iostream>
 
 #ifndef M_PI
-#define M_PI 3.14159265358979323846
+#define M_PI "4.0 * atan(1.0)"
 #endif
 
 struct G6Violation {

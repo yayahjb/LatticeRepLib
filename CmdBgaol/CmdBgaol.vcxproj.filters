@@ -29,6 +29,9 @@
     <ClInclude Include="CmdBgaolControls.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="fortran_g.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="run_command.h">
       <Filter>Header Files</Filter>
     </ClInclude>

@@ -3365,8 +3365,8 @@ void InserterDelayed_Flip ( const long n, size_t& localDepth,
     
     dTempLeft   = DistanceBetween( objectStore[n], objectStore[m_ptLeft]  );
     if ( dTempLeft < CNEARTREE_COLLIDE ) {
-        size_t ctemp;
-        ctemp = objectCollide[m_ptLeft];
+        // size_t ctemp;
+        //ctemp = objectCollide[m_ptLeft];
         objectCollide[m_ptLeft] = n;
         return;
     }
@@ -3382,8 +3382,8 @@ void InserterDelayed_Flip ( const long n, size_t& localDepth,
     
     dTempRight  = DistanceBetween( objectStore[n], objectStore[m_ptRight] );
     if ( dTempRight < CNEARTREE_COLLIDE ) {
-        size_t ctemp;
-        ctemp = objectCollide[m_ptRight];
+        // size_t ctemp;
+        // ctemp = objectCollide[m_ptRight];
         objectCollide[m_ptRight] = n;
         return;
     }
@@ -3480,8 +3480,8 @@ void InserterDelayed_Flip ( const long n, size_t& localDepth,
     
     dTempLeft   = DistanceBetween( objectStore[n], objectStore[m_ptLeft]  );
     if ( dTempLeft < CNEARTREE_COLLIDE ) {
-        size_t ctemp;
-        ctemp = objectCollide[m_ptLeft];
+        // size_t ctemp;
+        // ctemp = objectCollide[m_ptLeft];
         objectCollide[m_ptLeft] = n;
         return;
     }
@@ -3498,8 +3498,8 @@ void InserterDelayed_Flip ( const long n, size_t& localDepth,
     dTempRight  = DistanceBetween( objectStore[n], objectStore[m_ptRight] );
 
     if ( dTempRight < CNEARTREE_COLLIDE ) {
-        size_t ctemp;
-        ctemp = objectCollide[m_ptRight];
+        // size_t ctemp;
+        // ctemp = objectCollide[m_ptRight];
         objectCollide[m_ptRight] = n;
         return;
     }

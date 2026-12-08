@@ -1,5 +1,8 @@
-﻿#pragma warning (disable: 4189) // Visual Studio -- local variable is initialized but not referenced
+﻿#ifdef _WIN32
+#pragma warning (disable: 4189) // Visual Studio -- local variable is initialized but not referenced
 #pragma warning (disable: 4996) // Visual Studio -- localtime may not be safe
+#endif
+
 #include "C3.h"
 #include "DeloneFitResults.h"
 #include "DeloneTypeList.h"

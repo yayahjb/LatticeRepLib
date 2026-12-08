@@ -1,7 +1,6 @@
+#ifdef _WIN32
 #pragma warning( disable : 4100) //  unreferenced formal parameter
-
-
-
+#endif
 
 #include "Selling.h"
 #include "EnhancedS6.h"

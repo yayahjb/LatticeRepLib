@@ -144,14 +144,9 @@ C Determination", G.H.Stout and L.H.Jensen, Wiley, 1989.
 C
 C Note on the name BGAOL -- gaols have lots of cells
 C
-      include "MKREFL.FOR"
-      include "near6.for"
-      include "E3TOG6.FOR"
-      include "MKGAOL.FOR"
-      include "NEAR.FOR"
-
 C**********************************************************************C
-      PROGRAM RED
+      PROGRAM BGAOL
+      use lexorder_mod
       implicit none
 
       integer iunit0,iunit1,iunit2,iunit3,iunit10
@@ -1704,6 +1699,7 @@ C**********************************************************************C
      *  EMBDIST, COMBMODE, NCBMODE, HTMLOUT, QUITFLG,
      *  COMPACT)
       implicit none
+      integer lexcmp
       integer iunit0,iunit1,iunit2,iunit3,iunit10
       common /files/ iunit0,iunit1,iunit2,iunit3,iunit10
       EXTERNAL OKCELL
@@ -1736,7 +1732,11 @@ C----------------------------------------------------------------------C
         GO TO 1000
       ENDIF
 
-      IF (INPUTLINE(1:5).EQ.'MODEC'.OR.INPUTLINE(1:5).EQ.'modec') THEN
+C     WRITE (*,*) "INPUTLINE: ",INPUTLINE
+
+C23456789012345678901234567890123456789012345678901234567890123456789012
+      IF (lexcmp(INPUTLINE(1:5),'modec',.true.,.true.).EQ.0)
+     *  THEN
         MODEC = INPUTLINE(7:7)
         IF (MODEC .EQ. 'b') MODEC = 'B'
         IF (MODEC .EQ. 'i') MODEC = 'I'
@@ -1744,13 +1744,15 @@ C----------------------------------------------------------------------C
         GO TO 1000
       ENDIF
 
-      IF (INPUTLINE(1:5).EQ.'TITLE' .OR.INPUTLINE(1:5).EQ.'title') THEN
+      IF (lexcmp(INPUTLINE(1:5),'title',.true.,.true.).EQ.0)
+     *  THEN
         TITLE = INPUTLINE(7:102)
         WRITE (*,*) "; TITLE ", TITLE
         GO TO 1000
       ENDIF
 
-      IF (INPUTLINE(1:4).EQ.'HELP' .OR.INPUTLINE(1:4).EQ.'help') THEN
+      if (lexcmp(INPUTLINE(1:4),'help',.true.,.true.).EQ.0)
+     *  THEN
         WRITE (*,*) "bgaol\\n"
         WRITE (*,*) "[{\\n[;comment]}|"
         WRITE (*,*) "{\\n[help]}|"
@@ -1790,7 +1792,8 @@ C----------------------------------------------------------------------C
         ENDIF
         GO TO 1000
       ENDIF
-      IF (INPUTLINE(1:7).EQ.'COMPACT' .OR.INPUTLINE(1:7).EQ.'compact')
+
+      IF (lexcmp(INPUTLINE(1:7),'compact',.true.,.true.).EQ.0)
      *   THEN
         COMPACT = .true.
         WRITE (*,*) "; COMPACT "
@@ -1829,7 +1832,8 @@ C      TITLE = INPUTLINE(3:102)
       CALL WLABV6("; CELL errors ", CE)
 
       if (MODEC.ne.'I' .and. MODEC.ne.'i'
-     *   .and. MODEC.ne.'B' .and. MODEC.ne.'b' .and. MODEC.ne.' ') THEN
+     *   .and. MODEC.ne.'B' .and. MODEC.ne.'b' 
+     *   .and. MODEC.ne.' ') THEN
         IF (MODEC.eq.'.') QUITFLG = .true.
         WRITE (*,"(a,$)") ' Print embedding distances (Y/N): '
         READ (*,'(A1)',END=2000) YN

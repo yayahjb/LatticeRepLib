@@ -12,7 +12,7 @@
 #
 #
 # Set the following to the best available search URL
-set searchurl="http://HOST.DOMAIN/~yaya/bgaol"
+set searchurl="http://HOST.DOMAIN/~yayahjb/bgaol"
 #set searchurl="http://www.bernstein-plus-sons.com/software/bgaol#search"
 #
 # To operate correctly, the programs tr and sed must be in the
@@ -51,7 +51,7 @@ echo '<p><hr /><p><h3><a href="#results">Results</a> of BGAOL Run</h3>'
 setenv ITERATE_QUERY NO
 setenv OUTPUT_STYLE $OutputStyle
 echo "<PRE>"
-/Users/yaya/bin/bgaol < /tmp/instr$$
+/net/cci/yayahjb/bin/bgaol < /tmp/instr$$
 rm /tmp/instr$$
 #cat /tmp/instr$$ 
 echo "</pre>"

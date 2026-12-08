@@ -1,4 +1,7 @@
+#ifdef _WIN32
 #pragma warning (disable: 4189) // Visual Studio -- local variable is initialized but not referenced
+#endif
+
 #include "DC.h"
 #include "Niggli.h"
 #include "S6.h"

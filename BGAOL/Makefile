@@ -129,6 +129,7 @@ clean:
 		-@rm -f *.bak
 		-@rm -f testcases/BGAOL_tests*_cur
 		-@rm -f testcases/bgaol_tests.diff
+		-@rm -f lexorder_mod.mod
 #
 bgaol.html:	bgaol.html.m4 Makefile $(MATHSCRIBEPATH)
 		m4 -d $(HTFLAGS) < bgaol.html.m4 > bgaol.html
@@ -156,13 +157,27 @@ install:	edit_done bgaol bgaol.csh bgaol.html \
 		cp -r $(MATHSCRIBEPATH) $(HTDOCS)/$(MATHSCRIBEPATH)
 
 #		
-bgaol.o:	bgaol.f MKGAOL.FOR MKREFL.FOR E3TOG6.FOR near6.for NEAR.FOR
-bgaol:		bgaol.o 
-		$(FC) $(FFLAGS) -o bgaol bgaol.o
-	
-bgaol.f:    BGAOL.FOR
-		ln -s -f BGAOL.FOR bgaol.f
+lexorder.o:	lexorder.f90
+		$(FC) $(FFLAGS) -c lexorder.f90
 
+MKGAOL.o:	MKGAOL.FOR
+		$(FC) $(FFLAGS) -c MKGAOL.FOR
+
+MKREFL.o:	MKREFL.FOR
+		$(FC) $(FFLAGS) -c MKREFL.FOR
+
+E3TOG6.o:	E3TOG6.FOR
+		$(FC) $(FFLAGS) -c E3TOG6.FOR
+
+near6.o:	near6.for
+		$(FC) $(FFLAGS) -c near6.for
+
+NEAR.o:		NEAR.FOR
+		$(FC) $(FFLAGS) -c NEAR.FOR
+
+bgaol:		bgaol.f90 lexorder.o MKGAOL.o MKREFL.o E3TOG6.o near6.o NEAR.o
+		$(FC) $(FFLAGS) -o bgaol lexorder.o MKGAOL.o MKREFL.o \
+		E3TOG6.o near6.o NEAR.o bgaol.f90
 
 tests:		testcases/BGAOL-cF.in \
 		testcases/bgaol_tests_orig \

@@ -19,11 +19,18 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <None Include="BGAOL.FOR" />
+    <None Include="bgaol.f90" />
+    <None Include="lexorder.f90" />
+    <None Include="testlex.f90" />
     <None Include="E3TOG6.FOR" />
     <None Include="MKGAOL.FOR" />
     <None Include="MKREFL.FOR" />
     <None Include="NEAR.FOR" />
+    <None Include="near6.for" />
+    <None Include="CMakeLists.txt" />
+    <None Include="cmake\run_case.cmake" />
+    <None Include="cmake\check_compact.cmake" />
+    <None Include="Makefile" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

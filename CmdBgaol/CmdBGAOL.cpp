@@ -3,15 +3,23 @@
 #include <vector>
 #include <cstdio>
 #include <string>
+#include <sstream>
 
 #include "CmdBgaolControls.h"
 #include "ProgramSetup.h"
 #include "run_command.h"
+#include "fortran_g.hpp"
 
 static const double pi = 4.0 * atan(1.0);
 
+const std::vector<double> sigmas_default =
+      { .2, .2, .2, .3, .3, .3};
+
+std::vector<std::string> errors;
+
 void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
 
+   int ii;
    char buffer[6 * 32];  // ample space for six formatted doubles
 
    const std::string lattice = cell.getLatticeType();
@@ -21,25 +29,66 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
    const double alpha = cell.getCell()[3] * 180.0 / pi;
    const double beta  = cell.getCell()[4] * 180.0 / pi;
    const double gamma = cell.getCell()[5] * 180.0 / pi;
-#ifdef _WIN32
+#if defined(BGAOL_EXE_PATH)
+  // set by CMakeLists.txt to the bgaol built from ../BGAOL
+  const std::string bgaolpath = BGAOL_EXE_PATH;
+#elif defined(_WIN32)
   const std::string bgaolpath = "../BGAOL/bgaol.exe";
 #else
   const std::string bgaolpath = "../BGAOL/bgaol";
 #endif
 
-   std::snprintf(buffer, sizeof buffer,
+   std::snprintf(buffer, sizeof(buffer),
               "%12.3g %12.3g %12.3g %12.3g %12.3g %12.3g",
               a, b, c, alpha, beta, gamma);
 
+   //std::cout << "buffer" << buffer << std::endl;
+
    std::string cv = buffer;
 
-   const std::vector<double> sigmas = controls.getSigmas();
+   std::vector<double> sigmas = controls.getSigmas();
 
-   Result r = run_command(
-         bgaolpath,
-         {},
-         lattice + "\n"+  cv + "\n" +".2 .2 .2 .3 .3 .3" +"\n",
-         false);
+   //std::cout << "sigmas.empty()" << sigmas.empty() << std::endl;  
+
+   if (sigmas.empty()){
+      for (ii=0; ii<6; ii++) {
+        sigmas.push_back(sigmas_default[ii]);
+      }
+   }
+
+   // std::cout << "; sigmas " ;
+   // for (ii=0; ii < sigmas.size(); ii++) {
+   //    std::cout << sigmas[ii];
+   //}
+   //std::cout << std::endl;
+
+   std::vector<std::string> errors;
+
+   for (ii=0; ii < 6; ii++) {;
+      if (ii < sigmas.size() || sigmas[ii]>= 0.) 
+        errors.push_back(fortran_g(sigmas[ii],12,3));
+   }
+
+   // BGAOL reads its input line by line (see INPCEL in bgaol.f90):
+   //    [compact]            optional header line(s), in any order
+   //    <lattice symbol>     as soon as this line is read, the header ends
+   //    <a b c alpha beta gamma>
+   //    <six errors>
+   // "compact" must be on a line of its own and must NOT be followed by a
+   // blank line; a blank line is taken as the lattice-symbol line.
+   std::string stdin_text = std::string(controls.showCompactOutput() ? "compact\n" : "") +
+         lattice + "\n" + cv + "\n" +
+         errors[0]+" "+errors[1]+" "+errors[2]+" "+
+         errors[3]+" "+errors[4]+" "+errors[5] +"\n";
+
+   if (controls.shouldShowDetails()) {
+      std::cout << "; stdin_text for BGAOL:\n";
+      std::istringstream lines(stdin_text);
+      std::string line;
+      while (std::getline(lines, line)) std::cout << ";   " << line << "\n";
+   }
+
+   Result r = run_command(bgaolpath, {}, stdin_text, false);
 
    if (r.exit_code != 0) {
         std::cerr << "Command failed, exit code " << r.exit_code << '\n';
@@ -85,4 +134,4 @@ int main(int argc, char* argv[])
       std::cout << "; An error occurred: " << e.what() << std::endl;
       return 1;
    }
-}
+ }
