@@ -1,12 +1,11 @@
-!     Bravais General Analysis of Lattices (BGAOL)
+!     Fortran Bravais General Analysis of Lattices (FBGAOL)
 !     The Program formerly known as ITERATE
+!     Fromerly BGAOL
 !
 !     Lawrence C Andrews[1] and Herbert J. Bernstein[2,*]
 !
-!     [1] Ronin Institute for Independent Scholarship 2.0,
-!         Kirkland, WA USA
-!     [2] Ronin Institute for Independent Scholarship 2.0,
-!         New York, NY USA
+!     [1] Kirkland, WA USA
+!     [2] New York, NY USA
 !     [*] To whom correspondence should be addressed.
 !         Email: yayahjb@gmail.com
 !
@@ -100,7 +99,7 @@
 ! Lawrence C. Andrews and Herbert J. Bernstein, Acta
 ! Crystallographica, A44, 1009-1018 (1988).
 !
-! The program on BGAOL implements a search in G6 for the
+! The program FBGAOL implements a search in G6 for the
 ! various Bravais lattices that the user's cell may fit.
 ! For each lattice type, the best metric match is reported.
 ! If the higher symmetry type is actually correct, then
@@ -142,10 +141,10 @@
 ! effects. For an excellent summary, see "Xray Structure
 ! Determination", G.H.Stout and L.H.Jensen, Wiley, 1989.
 !
-! Note on the name BGAOL -- gaols have lots of cells
+! Note on the name FBGAOL -- gaols have lots of cells
 !
 !**********************************************************************C
-      PROGRAM BGAOL
+      PROGRAM FBGAOL
       implicit none
 
       integer iunit0,iunit1,iunit2,iunit3,iunit10
@@ -1721,7 +1720,7 @@
       MODEC = ' '
       TITLE = ' '
  1000 CONTINUE
-      WRITE (*,*)'; BGAOL'
+      WRITE (*,*)'; FBGAOL'
       WRITE (*,"(a,$)") ''
       READ (*,"(A102)", END=9000, ERR=9000 ) INPUTLINE
       LATSYM = INPUTLINE(1:1)
@@ -1756,7 +1755,7 @@
 
       if (lexcmp(INPUTLINE(1:4),'help',.true.,.true.).EQ.0) &
         THEN
-      WRITE (*,*) "bgaol\\n"
+      WRITE (*,*) "fbgaol\\n"
       WRITE (*,*) "[{\\n[;comment]}|"
       WRITE (*,*) "{\\n[help]}|"
       WRITE (*,*) "{\\n[help+]|"
@@ -1804,7 +1803,7 @@
       ENDIF
 
 
-!CmdBgaol
+!CmdFbgaol
 !      MODEC = INPUTLINE(2:2)
 !      TITLE = INPUTLINE(3:102)
 

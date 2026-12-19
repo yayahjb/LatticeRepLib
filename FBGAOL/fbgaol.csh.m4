@@ -1,19 +1,18 @@
 `#!/bin/csh
-# bgaol.csh
+# fbgaol.csh
 #
-# Herbert J. Bernstein, Bernstein + Sons
-# Lawrence C. Andrews, Micro Encoder, Inc.
+# Herbert J. Bernstein, 11 Riverside Drive, Apt 5UE, New York, NY 10023-1317 USA
+# Lawrence C. Andrews, 11533 NE 118th St, #200, Kirkland, WA 98034-7111 USA
 #
-# 30 May 2012
+# 19 December 2026
 #
-# This is a service script for the bgaol.html web page
+# This is a service script for the fbgaol.html web page
 # It must be placed in an appropriate cgi-bin directory on
-# the server pointed to by bgaol.html
+# the server pointed to by fbgaol.html
 #
 #
 # Set the following to the best available search URL
 set searchurl="'SEARCHURL()`"
-#set searchurl="http://www.bernstein-plus-sons.com/software/bgaol#search"
 #
 # To operate correctly, the programs tr and sed must be in the
 # default path and the /bin/echo version of echo must follow
@@ -23,7 +22,7 @@ set searchurl="'SEARCHURL()`"
 /bin/echo "Content-type: text/html"
 /bin/echo 
 echo "<head>"
-echo "<title>Bravais General Identification of Lattices (BGAOL)"
+echo "<title>Fortran Bravais General Identification of Lattices (FBGAOL)"
 echo "</title>"
 echo "</head>"
 echo ''`<body><font face="Arial,Helvetica,Times">''`
@@ -31,7 +30,7 @@ echo ''`<body><font face="Arial,Helvetica,Times">''`
 #cat /tmp/outstr$$
 source /tmp/outstr$$
 rm /tmp/outstr$$
-echo "<h3 align=center>Bravais General Identification of Lattices (BGAOL)</h3>"
+echo "<h3 align=center>Bravais General Identification of Lattices (FBGAOL)</h3>"
 echo ''`<p><center>''`
 echo ''`| <a href="#results">GO TO RESULTS</a>''`
 echo ''`| <a href="''`${searchurl}''`">NEW SEARCH</a> |</center><p>''`
@@ -47,7 +46,7 @@ echo "y" >> /tmp/instr$$
 echo "y" >> /tmp/instr$$
 echo "q" >> /tmp/instr$$
 echo "| Sigmas: " $sigA $sigB $sigC $sigAlpha $sigBeta $sigGamma "|"
-echo ''`<p><hr /><p><h3><a href="#results">Results</a> of BGAOL Run</h3>''`
+echo ''`<p><hr /><p><h3><a href="#results">Results</a> of FBGAOL Run</h3>''`
 setenv ITERATE_QUERY NO
 setenv OUTPUT_STYLE $OutputStyle
 echo "<PRE>"

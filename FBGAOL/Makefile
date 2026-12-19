@@ -1,11 +1,15 @@
 #
-#  Makefile for BGAOL
+#  Makefile for FBGAOL
 #
-#  Herbert J. Bernstein, Bernstein + Sons
-#  Lawrence C. Andrews, Micro Encoder Inc.
+#  Herbert J. Bernstein, 11 Riverside Drive, Apt 5UE, New York, NY 10023-1318 USA.
+#  Lawrence C. Andrews, 11533 NE 118th St, #200, Kirkland, WA 98034-7111 USA.
 #
 #  1 July 2012
 #  Rev 5 November 2012
+#  Rev 17 December 2026
+#
+#  THIS THE OLD VERSION of BGAOL WRITTEN IN FORTRAN, WHICH HAS BEEN
+#  REPLACED BY A C++ VERSION, SO THIS EXECUTABLE IS NOW CALLED fbgaol
 #
 #  Modify the following definitions for your system
 #
@@ -21,10 +25,10 @@ HTTPDSERVER	?=	HOST.DOMAIN/~$(USER)
 #
 #  SEARCHURL IS THE URL FOR NEW SEARCH
 #
-SEARCHURL	?=	http://$(HTTPDSERVER)/bgaol#search
+SEARCHURL	?=	http://$(HTTPDSERVER)/fbgaol#search
 #
 #  BINDEST is the installation directory for the executable
-#  of bgaol
+#  of fbgaol
 BINDEST		?=	$(HOME)/bin
 #
 #  CGIBIN is the installation directory for the cgi-bin script
@@ -32,7 +36,7 @@ BINDEST		?=	$(HOME)/bin
 CGIBIN		?=	$(HOME)/public_html/cgi-bin
 #
 #  CGIBINEXT is the external name of the directory for the
-#  cgi-bin script bgaol.csh
+#  cgi-bin script fbgaol.csh
 CGIBINEXT	?=	/cgi-bin
 #
 #  CGIMETHOD is either GET or POST
@@ -40,12 +44,12 @@ CGIBINEXT	?=	/cgi-bin
 CGIMETHOD	?=	POST
 #
 #  HTDOCS is the installation directory for the HTML document
-#  bgaol.html
-HTDOCS		?=	$(HOME)/public_html/bgaol
+#  fbgaol.html
+HTDOCS		?=	$(HOME)/public_html/fbgaol
 #
 #  HTDOCSEXT is the external name of the directory for the 
-#  HTML document bgaol.html
-HTDOCSEXT   ?=   /bgaol
+#  HTML document fbgaol.html
+HTDOCSEXT   ?=   /fbgaol
 #
 #
 #  Default compile flag definition to select debug mode under unix
@@ -73,20 +77,20 @@ MATHSCRIBETARBALLURL ?= http://downloads.sf.net/iterate/$(MATHSCRIBETARBALL)
 MATHSCRIBEURL = http://$(HTTPDSERVER)$(HTDOCSEXT)/$(MATHSCRIBEPATH)
 
 #
-# BGAOL URLS
+# FBGAOL URLS
 #
-BGAOLVERSION = 1.1
-BGAOLTARBALLURL = http://downloads.sf.net/iterate/bgaol-$(BGAOLVERSION).tar.gz
-BGAOLZIPURL = http://downloads.sf.net/iterate/bgaol-$(BGAOLVERSION).zip
+FBGAOLVERSION = 1.2
+FBGAOLTARBALLURL = http://downloads.sf.net/iterate/fbgaol-$(FBGAOLVERSION).tar.gz
+FBGAOLZIPURL = http://downloads.sf.net/iterate/fbgaol-$(FBGAOLVERSION).zip
 
 
 CGIPATH		?=	http://$(HTTPDSERVER)$(CGIBINEXT)
-BINPATH		?=	$(BINDEST)/bgaol
+BINPATH		?=	$(BINDEST)/fbgaol
 HTFLAGS 	=	-DCGIBIN=$(CGIPATH) \
 		-DHTTPDSERVER=$(HTTPDSERVER) \
 		-DMATHSCRIBEURL=$(MATHSCRIBEURL) \
-		-DBGAOLTARBALLURL=$(BGAOLTARBALLURL) \
-		-DBGAOLZIPURL=$(BGAOLZIPURL) \
+		-DFBGAOLTARBALLURL=$(FBGAOLTARBALLURL) \
+		-DFBGAOLZIPURL=$(FBGAOLZIPURL) \
 		-DCGIMETHOD=$(CGIMETHOD) \
 		-DHTDOCS=$(HTDOCS)
 		
@@ -97,7 +101,7 @@ HTFLAGS 	=	-DCGIBIN=$(CGIPATH) \
 edit:	
 		@/bin/echo "**************************************"
 		@/bin/echo "* You must edit Makefile before      *"
-		@/bin/echo "* installing BGAOL                   *"
+		@/bin/echo "* installing FBGAOL                   *"
 		@/bin/echo "**************************************"
 		@/bin/echo "You must define the following in Makefile"
 		@/bin/echo "or as environment variables:"
@@ -117,43 +121,44 @@ edit:
 		@/bin/echo "*     make install                   *"
 		@/bin/echo "**************************************"
 #
-edit_done:	bgaol bgaol.html bgaol.csh
+edit_done:	fbgaol fbgaol.html fbgaol.csh
 		touch edit
 #
 clean:
 		-@rm -f edit
-		-@rm -f bgaol.html
+		-@rm -f fbgaol.html
 		-@rm -f bgaol
+		-@rm -f fbgaol
 		-@rm -f *.o
-		-@rm -f bgaol.csh
+		-@rm -f fbgaol.csh
 		-@rm -f *.bak
-		-@rm -f testcases/BGAOL_tests*_cur
-		-@rm -f testcases/bgaol_tests.diff
+		-@rm -f testcases/FBGAOL_tests*_cur
+		-@rm -f testcases/fbgaol_tests.diff
 		-@rm -f lexorder_mod.mod
 #
-bgaol.html:	bgaol.html.m4 Makefile $(MATHSCRIBEPATH)
-		m4 -d $(HTFLAGS) < bgaol.html.m4 > bgaol.html
+fbgaol.html:	fbgaol.html.m4 Makefile $(MATHSCRIBEPATH)
+		m4 -d $(HTFLAGS) < fbgaol.html.m4 > fbgaol.html
 #
-bgaol.csh:	bgaol.csh.m4 Makefile
+fbgaol.csh:	fbgaol.csh.m4 Makefile
 		m4 -DSEARCHURL=$(SEARCHURL) \
 		-DBINPATH=$(BINPATH) \
 		-DSEARCHURL=$(SEARCHURL)\
 		-DCGIMETHOD=$(CGIMETHOD)\
 		-DHTDOCS=$(HTDOCS)\
-		< bgaol.csh.m4 > bgaol.csh
+		< fbgaol.csh.m4 > fbgaol.csh
 #
-install:	edit_done bgaol bgaol.csh bgaol.html \
+install:	edit_done fbgaol fbgaol.csh fbgaol.html \
 		$(MATHSCRIBEPATH)
 		-mkdir -p $(BINDEST)
 		-mkdir -p $(CGIBIN)
 		-mkdir -p $(HTDOCS)
-		chmod 755 bgaol
-		chmod 755 bgaol.csh
-		cp bgaol $(BINDEST)
-		cp bgaol.csh $(CGIBIN)
-		chmod 755 $(CGIBIN)/bgaol.csh
-		cp bgaol.html $(HTDOCS)
-		ln -f -s $(HTDOCS)/bgaol.html $(HTDOCS)/index.html
+		chmod 755 fbgaol
+		chmod 755 fbgaol.csh
+		cp fbgaol $(BINDEST)
+		cp fbgaol.csh $(CGIBIN)
+		chmod 755 $(CGIBIN)/fbgaol.csh
+		cp fbgaol.html $(HTDOCS)
+		ln -f -s $(HTDOCS)/fbgaol.html $(HTDOCS)/index.html
 		cp -r $(MATHSCRIBEPATH) $(HTDOCS)/$(MATHSCRIBEPATH)
 
 #		
@@ -175,12 +180,13 @@ near6.o:	near6.for
 NEAR.o:		NEAR.FOR
 		$(FC) $(FFLAGS) -c NEAR.FOR
 
-bgaol:		bgaol.f90 lexorder.o MKGAOL.o MKREFL.o E3TOG6.o near6.o NEAR.o
-		$(FC) $(FFLAGS) -o bgaol lexorder.o MKGAOL.o MKREFL.o \
-		E3TOG6.o near6.o NEAR.o bgaol.f90
+fbgaol:		fbgaol.f90 lexorder.o MKGAOL.o MKREFL.o E3TOG6.o near6.o NEAR.o
+		$(FC) $(FFLAGS) -o fbgaol lexorder.o MKGAOL.o MKREFL.o \
+		E3TOG6.o near6.o NEAR.o fbgaol.f90
+		cp fbgaol fbgaol
 
-tests:		testcases/BGAOL-cF.in \
-		testcases/bgaol_tests_orig \
+tests:		testcases/FBGAOL-cF.in \
+		testcases/fbgaol_tests_orig \
 		testcases/case01.in \
 		testcases/case02.in \
 		testcases/case03.in \
@@ -223,7 +229,7 @@ tests:		testcases/BGAOL-cF.in \
 		testcases/case41.in \
 		testcases/case42.in \
 		testcases/case43.in \
-		testcases/bgaol_tests.diff
+		testcases/fbgaol_tests.diff
 
 $(MATHSCRIBETARBALL):
 		wget http://downloads.sf.net/iterate/$(MATHSCRIBETARBALL)

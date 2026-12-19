@@ -18,7 +18,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="bgaol.f90">
+    <None Include="fbgaol.f90">
       <Filter>Source Files</Filter>
     </None>
     <None Include="lexorder.f90">

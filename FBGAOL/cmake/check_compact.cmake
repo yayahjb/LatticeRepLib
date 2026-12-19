@@ -1,7 +1,7 @@
-# Checks that the "compact" first line is honoured by bgaol.
-# BGAOL_EXE, PLAIN_FILE, COMPACT_FILE and COMPACT_BLANK_FILE come from -D.
-function(run_bgaol infile outvar rcvar)
-  execute_process(COMMAND ${BGAOL_EXE} INPUT_FILE ${infile}
+# Checks that the "compact" first line is honoured by fbgaol.
+# FBGAOL_EXE, PLAIN_FILE, COMPACT_FILE and COMPACT_BLANK_FILE come from -D.
+function(run_fbgaol infile outvar rcvar)
+  execute_process(COMMAND ${FBGAOL_EXE} INPUT_FILE ${infile}
     OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE r)
   set(${outvar} "${o}${e}" PARENT_SCOPE)
   set(${rcvar} ${r} PARENT_SCOPE)
@@ -13,13 +13,13 @@ function(count_lines text var)
   set(${var} ${n} PARENT_SCOPE)
 endfunction()
 
-run_bgaol(${PLAIN_FILE}         plain         rc1)
-run_bgaol(${COMPACT_FILE}       compact       rc2)
-run_bgaol(${COMPACT_BLANK_FILE} compact_blank rc3)
+run_fbgaol(${PLAIN_FILE}         plain         rc1)
+run_fbgaol(${COMPACT_FILE}       compact       rc2)
+run_fbgaol(${COMPACT_BLANK_FILE} compact_blank rc3)
 
 foreach(rc ${rc1} ${rc2} ${rc3})
   if(NOT rc EQUAL 0)
-    message(FATAL_ERROR "bgaol exited with ${rc}")
+    message(FATAL_ERROR "fbgaol exited with ${rc}")
   endif()
 endforeach()
 foreach(t "${plain}" "${compact}" "${compact_blank}")

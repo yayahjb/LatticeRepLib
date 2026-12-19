@@ -1,18 +1,16 @@
 C     MKGAOL -- Make GAOL (make lots of cells)
 C     a subroutine of
-C     Bravais General Analysis of Lattices (BGAOL)
+C     Fortran Bravais General Analysis of Lattices (FBGAOL)
 C     The Program formerly known as ITERATE
 C
 C     Lawrence C Andrews[1] and Herbert J. Bernstein[2,*]
 C
-C     [1] Micro Encoder Inc., 11533 NE 118th St, #200,
-C         Kirkland, WA 98034-7111 USA
-C     [2] Dowling College, 1300 William Floyd Parkway,
-C         Shirley, NY 11967 USA
+C     [1] 11533 NE 118th St, #200, Kirkland, WA 98034-7111 USA
+C     [2] 11 Riverside Drive, Apt 5UE, New York, NY 11967-1713 USA
 C     [*] To whom correspondence should be addressed.
-C         Email: yaya@dowling.edu
+C         Email: yayahjb@gmail.com
 C
-C     Copyright 1996, 2012, all rights reserved
+C     Copyright 1996, 2012, 2026X all rights reserved
 C
 C*******************************************************
 C    You may redistribute this program under the terms
