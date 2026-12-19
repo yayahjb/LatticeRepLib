@@ -183,7 +183,7 @@ NEAR.o:		NEAR.FOR
 fbgaol:		fbgaol.f90 lexorder.o MKGAOL.o MKREFL.o E3TOG6.o near6.o NEAR.o
 		$(FC) $(FFLAGS) -o fbgaol lexorder.o MKGAOL.o MKREFL.o \
 		E3TOG6.o near6.o NEAR.o fbgaol.f90
-		cp fbgaol fbgaol
+		cp fbgaol bgaol
 
 tests:		testcases/FBGAOL-cF.in \
 		testcases/fbgaol_tests_orig \

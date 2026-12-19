@@ -116,18 +116,18 @@ WWW <b>G<sup>6</sup></b> Bravais Lattice Determination
 | <a href="#background">Background</a>
 | <a href="#boundaries">Boundaries</a>
 | <a href="#lattice_characters">Lattice Characters</a>
-| <a href="#how_bgaol_works">How BGAOL Works</a>
+| <a href="#how_fbgaol_works">How FBGAOL Works</a>
 | <a href="#references">References</a>
 |
 </center>
 <hr />
 <center>
-<H2> <b>G<sup>6</sup></b> Bravais General Analysis of Lattices (BGAOL)</H2>
+<H2> <b>G<sup>6</sup></b> Fortran Bravais General Analysis of Lattices (FBGAOL)</H2>
 <br /> by
-<br /> Lawrence C. Andrews, Micro Encoder Inc.,
-<br />Herbert J. Bernstein, Bernstein+Sons,
-<A HREF=mailto:yaya@bernstein-plus-sons.com>yaya@bernstein-plus-sons.com</A>
-<FORM method='CGIMETHOD()` ACTION="'CGIBIN()`/bgaol.csh">
+<br /> Lawrence C. Andrews,
+<br />Herbert J. Bernstein,
+<A HREF=mailto:yayahjb@gmail.com>yayahjb@gmail.com</A>
+<FORM method='CGIMETHOD()` ACTION="'CGIBIN()`/fbgaol.csh">
 <br />
 A program to determine cells &quot;close&quot; to given cell to help find the Bravais 
 lattice of highest symmetry consistent with the submitted cell.
@@ -297,39 +297,40 @@ FILE OR FILES AND NOT WITH AUTHORS OF THE PROGRAMS OR DOCUMENTS.
 <hr>
 </font>
 <a name="source"></a>
-<H2>Access to the source of BGAOL</H2>
+<H2>Access to the source of FBGAOL</H2>
 
-<P> This program and related scripts are available as 
-a <a href="'BGAOLTARBALLURL()`">tarball</a>
-or a 
-<a href="'BGAOLZIPURL()`">zip file</a>
-<p>
+<P> This program and related scripts are available as
+part pf the 
+<a href="http://github.com/duck10/LatticeRepLib">
+http://github.com/duck10/LatticeRepLib</A>
+duck10/LatticeRepLb repository on github.
 
 <a name="background"></a>
 <h2>Background</h2> <p>
 
-BGAOL is an updated version of the program ITERATE that finds cells that are &quot;close&quot; to the 
+FBGAOL is an updated version of the program ITERATE that finds cells that are &quot;close&quot; to the 
 cell given, in 
 order to help find the Bravais lattice of highest symmetry consistent with the submitted cell. A central 
 problem in the solution of every crystal structure is to determine the correct Bravais lattice of the 
 crystal. Many methods have been described for finding the correct Bravais lattice.  ITERATE is based on 
 the <b>G<sup>6</sup></b> space approach of Andrews and Bernstein [<a href="#Andrews1988">1</a>] An 
 important alternative is Zimmermann and Burzlaff''`s DELOS [<a href="#Zimmermann1985">3</a>] based on 
-Delaunay reduction.  DELOS has no explicit distance metric.  BGAOL is a major revision to ITERATE informed 
+Delaunay reduction.  DELOS has no explicit distance metric.  FBGAOL is a major revision to ITERATE informed 
 by the analysis of the 15 5-dimensional boundary polytopes of the Niggli reduced cell cone and the 
 associated transformation matrices and projectors [<a href="#Andrews2012">2</a>]. <p>
 
-<h2>BGAOL</h2>
+<h2>FBGAOL</h2>
 
 <p>
 
-Bravais General Analysis of Lattices (BGAOL) is a program written in Fortran that starts 
+Fortran Bravais General Analysis of Lattices (FBGAOL) is a program written in Fortran that starts 
 with a given experimentally determined cell and finds cells of all possible symmetries 
 that are close enough to the starting cell to be worth considering as alternative.  For 
 each of the alternative, the International Tables Niggli Lattice Character is given as 
-well as the Bravais lattice type.  BGAOL replaces the existing program ITERATE, making 
+well as the Bravais lattice type.  FBGAOL replaces the existing program ITERATE, making 
 use of a better understanding of the geometry of the space of Niggli-reduced cells 
-[<a href="#Andrews1988">1</a>].
+[<a href="#Andrews1988">1</a>].  This package was formerly named BGAOL, the name now used
+by the C++ version.
 <p>
 
 Correct identification of the Bravais lattice of a crystal is an important early step in structure 
@@ -358,7 +359,7 @@ All of the non-primitive lattice types can be represented as combinations of the
 and of the 7 special-position subspaces of the 5-D boundary polytopes. This study provided a new, simpler 
 and arguably more intuitive basis set for the classification of lattice characters and helped to 
 illuminate some of the complexities in Bravais lattice identification, allowing for a new embedding-based 
-distance calculation in BGAOL and helping to prune the tree of alternate cells to be considered.  The same 
+distance calculation in FBGAOL and helping to prune the tree of alternate cells to be considered.  The same 
 embedding-based distance calculation is a promising tool for database searches.
 
 Below are the fifteen 5-D boundary polytopes of Niggli-reduced cells in <b>G<sup>6</sup></b>. Boundary 
@@ -491,16 +492,16 @@ subspace of those polytopes is just $g_4 = g_5 = g_6 = 0$ which is part of the (
 </center>
 
 <p>
-<a name="how_bgaol_works"></a>
-<h2>How BGAOL Works</h2>
+<a name="how_fbgaol_works"></a>
+<h2>How FBGAOL Works</h2>
 <p>
 
-BGAOL starts with a probe cell $g$ in <b>G<sup>6</sup></b> and projects it onto each of the 15 boundaries, 
+FBGAOL starts with a probe cell $g$ in <b>G<sup>6</sup></b> and projects it onto each of the 15 boundaries, 
 keeping the projected images that lie within the error bounding box around the probe and within the Niggli 
 cone.  In this case, 2 boundaries are shown, which we call $\text''`&Omega;''`$ and $\text''`&Theta;''`$.  The 
 higher symmetry boundary $\text''`&Omega;&Theta;''`$ formed by the intersection of
 $\text''`&Omega;''`$ and $\text''`&Theta;''`$ happens to lie outside of the error bounding box.  However for each 
-of the cell projections it finds that are within the error bounding box, BGAOL applies the transformation 
+of the cell projections it finds that are within the error bounding box, FBGAOL applies the transformation 
 associated with the boundary, in this case $M_{\text''`&Omega;''`}$, and keeps the resulting cell 
 $M_{\text''`&Omega;''`}(P_{\text''`&Omega;''`}(g))$ if it is nearly reduced.  Non-duplicate cells are added to the 
 list until no more are found, and then each cell is tested by projection for its distance from each Niggli 
@@ -570,13 +571,13 @@ determination of a unique conventional cell. Zeitschrift fu r Kristallographie, 
 | <a href="#background">Background</a>
 | <a href="#boundaries">Boundaries</a>
 | <a href="#lattice_characters">Lattice Characters</a>
-| <a href="#how_bgaol_works">How BGAOL Works</a>
+| <a href="#how_fbgaol_works">How FBGAOL Works</a>
 | <a href="#references">References</a>
 |
 </center>
 
 <hr>
-Updated 21 July 2012.
+Updated 19 December 2026.
 </font>
 </body>
 </html>
