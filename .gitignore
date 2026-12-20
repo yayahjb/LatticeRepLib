@@ -293,4 +293,7 @@ FBGAOL/*.mod
 FBGAOL/testcases/*.out
 FBGAOL/testcases/fbgaol_tests.diff
 FBGAOL/FBGAOL_tests_*
+FBGAOL/fbgaol_cmpout
+FBGAOL/*.a
+FBGAOL/*.o
 build-ci/
