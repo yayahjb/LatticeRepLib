@@ -1,0 +1,13 @@
+{
+	"revision" : 0,
+	"rules" : 
+	[
+		{
+			"outputs" : [],
+			"primary-output" : "CMakeFiles/fbgaol.dir/E3TOG6.FOR.o",
+			"provides" : [],
+			"requires" : []
+		}
+	],
+	"version" : 0
+}

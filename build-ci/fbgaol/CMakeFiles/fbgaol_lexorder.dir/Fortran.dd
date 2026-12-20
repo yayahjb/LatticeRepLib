@@ -1,0 +1,4 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/fbgaol_lexorder.dir/lexorder.f90.o | modules/lexorder_mod.mod: dyndep
+  restat = 1
+

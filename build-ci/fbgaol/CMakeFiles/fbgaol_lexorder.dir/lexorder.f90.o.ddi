@@ -1,0 +1,20 @@
+{
+	"revision" : 0,
+	"rules" : 
+	[
+		{
+			"outputs" : [],
+			"primary-output" : "CMakeFiles/fbgaol_lexorder.dir/lexorder.f90.o",
+			"provides" : 
+			[
+				{
+					"compiled-module-path" : "modules/lexorder_mod.mod",
+					"is-interface" : true,
+					"logical-name" : "lexorder_mod.mod"
+				}
+			],
+			"requires" : []
+		}
+	],
+	"version" : 0
+}

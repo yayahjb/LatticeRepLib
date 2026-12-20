@@ -1,0 +1,18 @@
+{
+	"revision" : 0,
+	"rules" : 
+	[
+		{
+			"outputs" : [],
+			"primary-output" : "CMakeFiles/testlex.dir/testlex.f90.o",
+			"provides" : [],
+			"requires" : 
+			[
+				{
+					"logical-name" : "lexorder_mod.mod"
+				}
+			]
+		}
+	],
+	"version" : 0
+}

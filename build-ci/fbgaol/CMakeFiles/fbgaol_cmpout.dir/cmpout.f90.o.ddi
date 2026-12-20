@@ -1,0 +1,13 @@
+{
+	"revision" : 0,
+	"rules" : 
+	[
+		{
+			"outputs" : [],
+			"primary-output" : "CMakeFiles/fbgaol_cmpout.dir/cmpout.f90.o",
+			"provides" : [],
+			"requires" : []
+		}
+	],
+	"version" : 0
+}

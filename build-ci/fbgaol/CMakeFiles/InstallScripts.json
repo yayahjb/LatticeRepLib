@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/yayahjb/yayahjb_latticereplib_17Dec26/LatticeRepLib/build-ci/fbgaol/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

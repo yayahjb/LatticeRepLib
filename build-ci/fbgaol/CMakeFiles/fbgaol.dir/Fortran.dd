@@ -1,0 +1,13 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/fbgaol.dir/fbgaol.f90.o: dyndep | modules/lexorder_mod.mod
+
+build CMakeFiles/fbgaol.dir/MKGAOL.FOR.o: dyndep
+
+build CMakeFiles/fbgaol.dir/MKREFL.FOR.o: dyndep
+
+build CMakeFiles/fbgaol.dir/E3TOG6.FOR.o: dyndep
+
+build CMakeFiles/fbgaol.dir/NEAR.FOR.o: dyndep
+
+build CMakeFiles/fbgaol.dir/near6.for.o: dyndep
+
