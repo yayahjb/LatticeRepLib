@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <string>
 #include <sstream>
+#include <stdexcept>
 
 #include "CmdFbgaolControls.h"
 #include "ProgramSetup.h"
@@ -39,7 +40,7 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
 #endif
 
    std::snprintf(buffer, sizeof(buffer),
-              "%12.3g %12.3g %12.3g %12.3g %12.3g %12.3g",
+              "%.10g %.10g %.10g %.10g %.10g %.10g",
               a, b, c, alpha, beta, gamma);
 
    //std::cout << "buffer" << buffer << std::endl;
@@ -65,7 +66,7 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
    std::vector<std::string> errors;
 
    for (ii=0; ii < 6; ii++) {;
-      if (ii < sigmas.size() || sigmas[ii]>= 0.) 
+      if (ii < sigmas.size() && sigmas[ii] >= 0.) 
         errors.push_back(fortran_g(sigmas[ii],12,3));
    }
 

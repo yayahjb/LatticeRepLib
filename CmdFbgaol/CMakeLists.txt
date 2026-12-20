@@ -10,7 +10,7 @@
 #   -DCMDFBGAOL_BUILD_FBGAOL=OFF     do not build ../FBGAOL here
 #   -DCMDFBGAOL_FBGAOL_EXE=<path>    use this fbgaol executable instead
 #
-cmake_minimum_required(VERSION 4.5)
+cmake_minimum_required(VERSION 3.24)
 project(CmdFbgaol LANGUAGES CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -38,8 +38,8 @@ endif()
 # Project reference: FBGAOL (Fortran)
 set(_cmdfbgaol_have_fbgaol FALSE)
 if(CMDFBGAOL_FBGAOL_EXE)
-  set(_cmdbgaol_have_fbgaol TRUE)
-elseif(CMDFBGAOL_BUILD_BFGAOL)
+  set(_cmdfbgaol_have_fbgaol TRUE)
+elseif(CMDFBGAOL_BUILD_FBGAOL)
   include(CheckLanguage)
   check_language(Fortran)
   if(CMAKE_Fortran_COMPILER)
