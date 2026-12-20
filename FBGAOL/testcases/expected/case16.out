@@ -43,6 +43,20 @@
 ; DMIN IN MKGOAL         0.050
  ;  NV IN MKREFL            1
 
+;   22  IT(16) ---     REDUCED   oF                                                                                                      
+;       G6 Distance:     0.00      G6 Distance/Error:    0.000    
+;         V=  100.000  100.000  120.000    -90.000  -90.000  -20.000
+;       cell   10.000   10.000   10.954    114.255  114.255   95.739
+
+;  G6 cell  220.000  300.000  180.000      0.000    0.000    0.000
+;  E3 cell   14.832   17.321   13.416     90.000   90.000   90.000
+;  Primitive to Centered Matrix: [  1 -1  0/  1  1  2/ -1 -1  0]
+;  G6 DF-weighted distance:     0.00
+;  E3 distance (Angstroms):     0.00
+;  G6 angular Z-score:          0.00
+
+
+
 ;   34  IT(14) ---     REDUCED   mC                                                                                                      
 ;       G6 Distance:     0.00      G6 Distance/Error:    0.000    
 ;         V=  100.000  100.000  120.000    -90.000  -90.000  -20.000
@@ -88,6 +102,7 @@
 ; Final List Lat Cell; Dist, DF dist  E3 dist  Z-score
  -----------------------------
  NIGGLI REDUCED
+oF    14.8       17.3       13.4       90.000   90.000   90.000 ; IT( 16)  ---     REDUCED Dist =   0.00          0.000    0.000
 mC    13.4       14.8       11.0       90.000  127.761   90.000 ; IT( 14)  ---     REDUCED Dist =   0.00          0.000    0.000
 mI    10.0       17.3       10.0       90.000   95.739   90.000 ; IT( 43)  ---     REDUCED Dist =   0.00          0.000    0.000
 mI    11.4       13.4       11.4       90.000   98.850   90.000 ; IT( 17)  ---     REDUCED Dist =   0.00          0.000    0.000

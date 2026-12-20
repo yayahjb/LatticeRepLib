@@ -337,7 +337,7 @@
       ERRSIZ = RATIO * SIZE
       if (.not.htmlout) then
       WRITE (*,*)
-      WRITE (*,*) TITLE
+      WRITE (*,'(1X,A)') TITLE
       WRITE (*,'(''; REDUCED CELL  '')')
       endif
       call wlabv6('; Red. Cell   ',CRED)
@@ -1749,7 +1749,7 @@
       IF (lexcmp(INPUTLINE(1:5),'title',.true.,.true.).EQ.0) &
         THEN
       TITLE = INPUTLINE(7:102)
-      WRITE (*,*) "; TITLE ", TITLE
+      WRITE (*,'(1X,A,A)') "; TITLE ", TITLE
       GO TO 1000
       ENDIF
 

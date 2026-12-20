@@ -1535,11 +1535,14 @@ C
         vtemp = v1(ii)-v2(ii)
         xdot = xdot+vtemp*vtemp
       enddo
-      g456dist = sqrt(xdot
+C     The argument is mathematically >= 0 but can round to a tiny
+C     negative number for (nearly) identical vectors; the resulting
+C     NaN used to be handled differently by different compilers.
+      g456dist = sqrt(max(0.D0,xdot
      *  +4.D0*min(0.D0,
      *         v1(4)*v2(4)+v1(5)*v2(5),
      *         v1(4)*v2(4)+v1(6)*v2(6),
-     *         v1(5)*v2(5)+v1(6)*v2(6)))
+     *         v1(5)*v2(5)+v1(6)*v2(6))))
 C       if (xdebug) then
 C         write(7,'(a,1x,6f9.2,1x,6f9.2,1x,f12.4)')
 C     *  'g456dist',v1,v2,g456dist
