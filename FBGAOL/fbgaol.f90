@@ -414,14 +414,14 @@
       .AND. (TG(1).GT.1.0D0 .AND. TG(2).GT.1.0D0 &
       .AND. TG(3).GT.1.0D0 &
       .AND. ( &
-      ((TG(4).le.1.d-6*sqrt(TG(2)*TG(3))) &
-      .and.(TG(5).le.1.d-6*sqrt(TG(1)*TG(3))) &
-      .and.(TG(6).le.1.d-6*sqrt(TG(1)*TG(2))) &
+      ((TG(4).le.1.d-6*sqrt(max(0.d0,TG(2)*TG(3)))) &
+      .and.(TG(5).le.1.d-6*sqrt(max(0.d0,TG(1)*TG(3)))) &
+      .and.(TG(6).le.1.d-6*sqrt(max(0.d0,TG(1)*TG(2)))) &
       .AND. ITDESG(I).LT.0) &
       .OR. &
-      ((TG(4).ge.-1.d-6*sqrt(TG(2)*TG(3))) &
-      .and.(TG(5).ge.-1.d-6*sqrt(TG(1)*TG(3))) &
-      .and.(TG(6).ge.-1.d-6*sqrt(TG(1)*TG(2))) &
+      ((TG(4).ge.-1.d-6*sqrt(max(0.d0,TG(2)*TG(3)))) &
+      .and.(TG(5).ge.-1.d-6*sqrt(max(0.d0,TG(1)*TG(3)))) &
+      .and.(TG(6).ge.-1.d-6*sqrt(max(0.d0,TG(1)*TG(2)))) &
       .AND. ITDESG(I).GT.0)))) THEN
       DTEMP = DISTVN(6,GRED,TG)**2
       DBEST = XDOTVN(6,AG,AG)
