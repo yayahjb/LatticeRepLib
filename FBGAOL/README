@@ -203,6 +203,38 @@ make install
 will build and install the pieces of the program.
 
 
+BUILDING WITH CMAKE
+
+As an alternative to the Makefile, FBGAOL can be built with CMake
+(3.24 or later) and any of LLVM flang, Intel ifx/ifort or gfortran:
+
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    ctest --test-dir build
+
+Select the compiler with FC=flang, FC=ifx or FC=gfortran.  For gfortran
+the legacy-dialect flags needed by the fixed-form sources are added
+automatically.  Each case in testcases/*.in is run and its output is
+compared with testcases/expected/<case>.out, allowing last-digit
+differences between compilers.  If a change in the output is intended,
+regenerate the expected files with
+
+    testcases/regen_expected.sh build/fbgaol
+
+and review them with git diff before committing.
+
+The front end CmdFbgaol (in ../CmdFbgaol) builds this program itself
+when a Fortran compiler is found, and runs the executable it built.
+
+Windows: FBGAOL.vcxproj only lists the source files for browsing in
+Visual Studio; it does not compile them.  To build fbgaol.exe on Windows
+install the Intel oneAPI Fortran compiler (ifx) or LLVM flang and use
+the CMake commands above from a command window with the compiler
+environment set up, or build under WSL.  CmdFbgaol.exe looks for
+fbgaol.exe at the path the CMake build recorded, or else at
+..\FBGAOL\fbgaol.exe.
+
+
 OPERATION
 
 The program may be operated as a stand-alone program, reading

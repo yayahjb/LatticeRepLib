@@ -27,6 +27,9 @@
     <None Include="testlex.f90">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="cmpout.f90">
+      <Filter>Source Files</Filter>
+    </None>
     <None Include="E3TOG6.FOR">
       <Filter>Source Files</Filter>
     </None>

@@ -22,6 +22,7 @@
     <None Include="fbgaol.f90" />
     <None Include="lexorder.f90" />
     <None Include="testlex.f90" />
+    <None Include="cmpout.f90" />
     <None Include="E3TOG6.FOR" />
     <None Include="MKGAOL.FOR" />
     <None Include="MKREFL.FOR" />

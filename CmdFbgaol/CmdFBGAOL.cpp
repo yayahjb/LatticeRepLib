@@ -31,7 +31,7 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
    const double beta  = cell.getCell()[4] * 180.0 / pi;
    const double gamma = cell.getCell()[5] * 180.0 / pi;
 #if defined(FBGAOL_EXE_PATH)
-  // set by CMakeLists.txt to the bgaol built from ../FBGAOL
+  // set by CMakeLists.txt to the fbgaol built from ../FBGAOL
   const std::string bgaolpath = FBGAOL_EXE_PATH;
 #elif defined(_WIN32)
   const std::string bgaolpath = "../FBGAOL/fbgaol.exe";
@@ -70,7 +70,7 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
         errors.push_back(fortran_g(sigmas[ii],12,3));
    }
 
-   // BGAOL reads its input line by line (see INPCEL in bgaol.f90):
+   // FBGAOL reads its input line by line (see INPCEL in fbgaol.f90):
    //    [compact]            optional header line(s), in any order
    //    <lattice symbol>     as soon as this line is read, the header ends
    //    <a b c alpha beta gamma>

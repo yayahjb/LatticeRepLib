@@ -149,8 +149,8 @@
   <ItemGroup>
     <ClInclude Include="..\InputHandler\InputHandler.h" />
     <ClInclude Include="CmdFbgaolControls.h" />
+    <ClInclude Include="fortran_g.hpp" />
     <ClInclude Include="run_command.h" />
-   <ClInclude Include="run_command.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

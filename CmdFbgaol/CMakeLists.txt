@@ -36,6 +36,8 @@ if(NOT TARGET LRLTools)
 endif()
 
 # Project reference: FBGAOL (Fortran)
+# enable_testing() here lets "ctest" in this build directory run the FBGAOL tests
+enable_testing()
 set(_cmdfbgaol_have_fbgaol FALSE)
 if(CMDFBGAOL_FBGAOL_EXE)
   set(_cmdfbgaol_have_fbgaol TRUE)

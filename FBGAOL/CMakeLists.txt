@@ -10,6 +10,7 @@
 #                  compiled first -- CMake works that out from the module
 #                  dependency)
 #     lexorder.f90 module lexorder_mod, providing lexcmp()
+#     cmpout.f90   test helper (output comparison), built only with tests
 #     MKGAOL.FOR MKREFL.FOR E3TOG6.FOR NEAR.FOR near6.for
 #                  fixed-form Fortran 77
 #
@@ -115,12 +116,29 @@ if(BUILD_TESTING)
        CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/testcases/*.in)
   list(SORT FBGAOL_CASES)
 
+  # cmpout compares fbgaol output with the stored expected output in
+  # testcases/expected/, allowing for last-digit differences between
+  # compilers.  Cases without a stored expected output are smoke tests only.
+  add_executable(fbgaol_cmpout cmpout.f90)
+  if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(fbgaol_cmpout PRIVATE -std=f2008)
+  endif()
+  file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tests)
+
   foreach(case_file IN LISTS FBGAOL_CASES)
     get_filename_component(case_name ${case_file} NAME_WE)
-    add_test(NAME fbgaol_${case_name}
-      COMMAND ${CMAKE_COMMAND}
+    set(case_args
         -DFBGAOL_EXE=$<TARGET_FILE:fbgaol>
-        -DCASE_FILE=${CMAKE_CURRENT_SOURCE_DIR}/testcases/${case_file}
+        -DCASE_FILE=${CMAKE_CURRENT_SOURCE_DIR}/testcases/${case_file})
+    set(expected ${CMAKE_CURRENT_SOURCE_DIR}/testcases/expected/${case_name}.out)
+    if(EXISTS ${expected})
+      list(APPEND case_args
+        -DEXPECTED_FILE=${expected}
+        -DCMP_EXE=$<TARGET_FILE:fbgaol_cmpout>
+        -DACTUAL_FILE=${CMAKE_CURRENT_BINARY_DIR}/tests/${case_name}.out)
+    endif()
+    add_test(NAME fbgaol_${case_name}
+      COMMAND ${CMAKE_COMMAND} ${case_args}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/run_case.cmake)
   endforeach()
 
@@ -129,7 +147,6 @@ if(BUILD_TESTING)
   # output to compact form (far fewer lines), with and without a stray
   # blank line after it.
   set(FBGAOL_CELL "P\n10 10 10 90 90 90\n0.2 0.2 0.2 0.3 0.3 0.3\n")
-  file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tests)
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/tests/plain.in          "${FBGAOL_CELL}")
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/tests/compact.in        "compact\n${FBGAOL_CELL}")
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/tests/compact_blank.in  "compact\n\n${FBGAOL_CELL}")
