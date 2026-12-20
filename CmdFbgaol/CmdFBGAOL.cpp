@@ -5,7 +5,7 @@
 #include <string>
 #include <sstream>
 
-#include "CmdBgaolControls.h"
+#include "CmdFbgaolControls.h"
 #include "ProgramSetup.h"
 #include "run_command.h"
 #include "fortran_g.hpp"
@@ -29,13 +29,13 @@ void proc_bgaol(const LatticeCell& cell, BgaolControls& controls) {
    const double alpha = cell.getCell()[3] * 180.0 / pi;
    const double beta  = cell.getCell()[4] * 180.0 / pi;
    const double gamma = cell.getCell()[5] * 180.0 / pi;
-#if defined(BGAOL_EXE_PATH)
-  // set by CMakeLists.txt to the bgaol built from ../BGAOL
-  const std::string bgaolpath = BGAOL_EXE_PATH;
+#if defined(FBGAOL_EXE_PATH)
+  // set by CMakeLists.txt to the bgaol built from ../FBGAOL
+  const std::string bgaolpath = FBGAOL_EXE_PATH;
 #elif defined(_WIN32)
-  const std::string bgaolpath = "../BGAOL/bgaol.exe";
+  const std::string bgaolpath = "../FBGAOL/fbgaol.exe";
 #else
-  const std::string bgaolpath = "../BGAOL/bgaol";
+  const std::string bgaolpath = "../FBGAOL/fbgaol";
 #endif
 
    std::snprintf(buffer, sizeof(buffer),

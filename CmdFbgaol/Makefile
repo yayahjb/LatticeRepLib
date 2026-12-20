@@ -1,5 +1,5 @@
 CXX	=	g++ -g -O3 -std=gnu++17 -fpermissive -std=c++20
-COMMAND = CmdBGAOL
+COMMAND = CmdFbgaol
 
 all:	$(COMMAND)
 
