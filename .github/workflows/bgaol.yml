@@ -89,14 +89,17 @@ jobs:
             cmake
             ninja
             flang
+            flang-rt_linux-64
             cxx-compiler
           cache-environment: true
-      - name: Show compilers
-        run: |
-          echo "FC=${FC:-unset}"
-          "${FC:-flang}" --version
       - name: Build and test
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/ci-bgaol.sh"
+        run: |
+          # flang must be told where its runtime library is, and FC must name
+          # it, or CMake picks up the system gfortran or finds no compiler
+          d=$(flang -print-resource-dir)/lib/x86_64-unknown-linux-gnu
+          export FC=flang LDFLAGS="-L$d -Wl,-rpath,$d"
+          flang --version
+          bash "$GITHUB_WORKSPACE/.github/scripts/ci-bgaol.sh"
 
   linux-distros:
     name: ${{ matrix.name }}
