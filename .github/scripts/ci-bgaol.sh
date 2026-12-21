@@ -25,9 +25,15 @@ cmake --build "$build/cmdfbgaol"
 step "CmdFbgaol: run from an unrelated directory (the built fbgaol must be found)"
 work=$(mktemp -d)
 out=$work/cmdfbgaol.out
+rc=0
 ( cd "$work" && printf 'DETAILS\nCOMPACT\nI 119.353 119.47 184.789 89.76 89.9 90.22\n' \
-    | "$build/cmdfbgaol/CmdFbgaol" > "$out" 2>&1 )
+    | "$build/cmdfbgaol/CmdFbgaol" > "$out" 2>&1 ) || rc=$?
 cat "$out"
+if [ "$rc" -ne 0 ]; then
+  echo "FAIL: CmdFbgaol exit status $rc"
+  find "$build/cmdfbgaol" -type f -name 'fbgaol*' -exec ls -l {} +
+  exit 1
+fi
 if grep -q -E 'cannot run|An error occurred' "$out"; then echo "FAIL: CmdFbgaol could not run fbgaol"; exit 1; fi
 # the full-precision cell must reach fbgaol (it used to be rounded to 3 digits)
 grep -q '119.353 119.47 184.789' "$out" || { echo "FAIL: cell was altered before reaching fbgaol"; exit 1; }

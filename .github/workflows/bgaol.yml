@@ -45,7 +45,7 @@ jobs:
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gfortran g++ cmake ninja-build
       - name: Build and test
-        run: .github/scripts/ci-bgaol.sh
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/ci-bgaol.sh"
 
   fortran-runtime-checks:
     name: Ubuntu, gfortran runtime checks and sanitizers
@@ -55,7 +55,7 @@ jobs:
       - name: Install tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gfortran cmake ninja-build
       - name: Run FBGAOL with runtime checks, FP traps and sanitizers
-        run: .github/scripts/ci-fortran-checks.sh all
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/ci-fortran-checks.sh" all
 
   gfortran-macos:
     name: macOS, gfortran
@@ -67,7 +67,7 @@ jobs:
       - name: Install tools
         run: brew install gcc ninja
       - name: Build and test
-        run: .github/scripts/ci-bgaol.sh
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/ci-bgaol.sh"
 
   flang-linux:
     name: Ubuntu, LLVM flang (conda-forge)
@@ -96,4 +96,60 @@ jobs:
           echo "FC=${FC:-unset}"
           "${FC:-flang}" --version
       - name: Build and test
-        run: .github/scripts/ci-bgaol.sh
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/ci-bgaol.sh"
+
+  linux-distros:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 12
+            runner: ubuntu-24.04
+            image: debian:bookworm
+            setup: apt-get update && apt-get install -y gfortran g++ cmake ninja-build
+          - name: Fedora
+            runner: ubuntu-24.04
+            image: fedora:latest
+            setup: dnf install -y gcc-c++ gcc-gfortran cmake ninja-build findutils
+          - name: Rocky 9
+            runner: ubuntu-24.04
+            image: rockylinux:9
+            setup: dnf install -y dnf-plugins-core && dnf install -y --enablerepo=crb gcc-c++ gcc-gfortran cmake ninja-build findutils
+          - name: Debian 12, ARM64
+            runner: ubuntu-24.04-arm
+            image: debian:bookworm
+            setup: apt-get update && apt-get install -y gfortran g++ cmake ninja-build
+    steps:
+      - name: Install tools
+        run: ${{ matrix.setup }}
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: bash .github/scripts/ci-bgaol.sh
+
+  windows-msys2:
+    name: Windows, MSYS2 gfortran
+    runs-on: windows-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gcc-fortran
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+      - name: Build and test
+        run: bash .github/scripts/ci-bgaol.sh
