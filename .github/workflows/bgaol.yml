@@ -170,7 +170,7 @@ jobs:
     name: Windows, vcxproj (MSVC) with flang fbgaol
     # windows-2022 has the v143 toolset that the vcxproj files ask for
     runs-on: windows-2022
-    continue-on-error: fqlse
+    continue-on-error: false
     steps:
       - name: Keep LF line endings
         run: git config --global core.autocrlf false
