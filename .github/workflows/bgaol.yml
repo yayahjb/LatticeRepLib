@@ -60,7 +60,6 @@ jobs:
   gfortran-macos:
     name: macOS, gfortran
     runs-on: macos-latest
-    # Not yet run on a real runner: make it blocking once it has gone green.
     continue-on-error: false
     steps:
       - uses: actions/checkout@v4
@@ -72,10 +71,6 @@ jobs:
   flang-linux:
     name: Ubuntu, LLVM flang (conda-forge)
     runs-on: ubuntu-24.04
-    # Not yet run on a real runner: make it blocking once it has gone green.
-    # A failure here that is not a build problem usually means flang output
-    # differs from the gfortran-generated testcases/expected files by more
-    # than the tolerance in FBGAOL/cmpout.f90 -- worth investigating.
     continue-on-error: false
     defaults:
       run:
@@ -160,8 +155,7 @@ jobs:
   flang-macos:
     name: macOS, LLVM flang (Homebrew)
     runs-on: macos-latest
-    # Not yet run on a real runner: make it blocking once it has gone green.
-    continue-on-error: true
+    continue-on-error: false
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
@@ -176,7 +170,7 @@ jobs:
     name: Windows, vcxproj (MSVC) with flang fbgaol
     # windows-2022 has the v143 toolset that the vcxproj files ask for
     runs-on: windows-2022
-    continue-on-error: true
+    continue-on-error: fqlse
     steps:
       - name: Keep LF line endings
         run: git config --global core.autocrlf false
