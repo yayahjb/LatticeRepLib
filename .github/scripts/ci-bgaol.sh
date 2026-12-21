@@ -20,6 +20,9 @@ ctest --test-dir "$build/fbgaol" --output-on-failure -j4
 
 step "CmdFbgaol: configure and build (also builds FBGAOL)"
 cmake -S "$top/CmdFbgaol" -B "$build/cmdfbgaol" "${cfg[@]}"
+# without a Fortran compiler CMake only warns, and CmdFbgaol then gets a relative path
+grep -q 'FBGAOL_EXE_PATH' "$build/cmdfbgaol/build.ninja" \
+  || { echo "FAIL: no working Fortran compiler found, fbgaol path not set"; exit 1; }
 cmake --build "$build/cmdfbgaol"
 
 step "CmdFbgaol: run from an unrelated directory (the built fbgaol must be found)"
