@@ -61,7 +61,7 @@ jobs:
     name: macOS, gfortran
     runs-on: macos-latest
     # Not yet run on a real runner: make it blocking once it has gone green.
-    continue-on-error: true
+    continue-on-error: false
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
@@ -76,7 +76,7 @@ jobs:
     # A failure here that is not a build problem usually means flang output
     # differs from the gfortran-generated testcases/expected files by more
     # than the tolerance in FBGAOL/cmpout.f90 -- worth investigating.
-    continue-on-error: true
+    continue-on-error: false
     defaults:
       run:
         shell: bash -el {0}
@@ -105,7 +105,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.image }}
-    continue-on-error: true
+    continue-on-error: false
     strategy:
       fail-fast: false
       matrix:
@@ -136,7 +136,7 @@ jobs:
   windows-msys2:
     name: Windows, MSYS2 gfortran
     runs-on: windows-latest
-    continue-on-error: true
+    continue-on-error: false
     defaults:
       run:
         shell: msys2 {0}
