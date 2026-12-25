@@ -22,7 +22,7 @@
     <ClCompile Include="MAIN_SELLA_DEV.cpp" />
     <ClCompile Include="S6_Ordinals.cpp" />
     <ClCompile Include="SellaBuild.cpp" />
-    <ClCompile Include="VCPVector..cpp" />
+    <ClCompile Include="VCPVector.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="S6_Ordinals.h" />

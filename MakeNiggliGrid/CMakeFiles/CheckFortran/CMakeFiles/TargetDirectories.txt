@@ -1,0 +1,2 @@
+/home/yayahjb/yayahjb_latticereplib_23Dec26/LatticeRepLib/MakeNiggliGrid/CMakeFiles/CheckFortran/CMakeFiles/edit_cache.dir
+/home/yayahjb/yayahjb_latticereplib_23Dec26/LatticeRepLib/MakeNiggliGrid/CMakeFiles/CheckFortran/CMakeFiles/rebuild_cache.dir
