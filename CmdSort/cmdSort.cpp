@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
       std::cout << "not implemented yet" << std::endl;
    }
    else {
-      std::cout << "something went wrong in cmdSort" << std::endl;
+      std::cout << "something went wrong in CmdSort" << std::endl;
       exit(1);
    }
 

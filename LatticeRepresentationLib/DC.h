@@ -2,14 +2,12 @@
 #pragma warning (disable: 4100) // Visual Studio --  unreferenced formal parameter
 #pragma warning (disable: 4702) // Visual Studio --  unreachable code
 #endif
-
 #ifndef DC_H
 #define DC_H
 
 #include <vector>
 
 #include "LRL_Cell.h"
-#include "LRL_ReadLatticeData.h"
 #include "LRL_ToString.h"
 #include "LRL_Vector3.h"
 
@@ -23,8 +21,9 @@ public:
 
    DC(const LRL_Cell& cell);
    DC(const std::string& t);
+   DC(const DC&) = default;
    DC& operator= (const DC& v);
-   DC& operator= (const std::string& s) { throw; return *this; }
+   DC& operator= (const std::string& /*s*/) { throw; return *this; }
    DC& operator= (const G6& v);
    DC& operator= (const S6& v);
    DC& operator= (const C3& c3);

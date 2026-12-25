@@ -22,7 +22,7 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{86de8431-2f8e-43c4-af4b-ac6597aab446}</ProjectGuid>
-    <RootNamespace>CmdBgaol</RootNamespace>
+    <RootNamespace>CmdFbgaol</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />

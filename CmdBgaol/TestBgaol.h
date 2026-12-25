@@ -2,7 +2,7 @@
 #define TESTBGAOL_H
 
 // TestBgaol.h -- built-in regression tests for the C++ BGAOL (Bgaol.h),
-// run by the TEST control of CmdBGAOL. The convention follows CmdSella and
+// run by the TEST control of CmdBgaol.. The convention follows CmdSella and
 // CmdLMP3:
 //   TEST            run every test
 //   TEST 3          run test 3
@@ -5832,7 +5832,7 @@ inline BgaolTestTally RunBgaolTest(const int testNumber, const BgaolControls& co
       tally.AddTime(ms, where);
       if (CandidateLimitReached(nv)) tally.atLimit.push_back(where);
       if (s.details) {
-         std::cout << ";CmdBGAOL test " << testNumber << " cell " << cellInGroup << "  "
+         std::cout << ";CmdBgaol test " << testNumber << " cell " << cellInGroup << "  "
             << FormatTestCell(c, s) << std::endl;
          std::cout << ";BGAOL output:" << std::endl;
          std::cout << analysis;

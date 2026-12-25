@@ -11,20 +11,20 @@
 #include "TestBgaol.h"
 #include "LatticeCell.h"
 #include "LRL_Cell.h"
+#include "LRL_Cell_Degrees.h"
 #include "ProgramSetup.h"
 #include "WebIO.h"
 
 void proc_bgaol(Bgaol::Program& bgaol, const LatticeCell& cell, const BgaolControls& controls) {
-   const double radiansToDegrees = 45.0 / std::atan(1.0);
-   const LRL_Cell lrlCell = cell.getCell();
+   const LRL_Cell_Degrees lrlCell = cell.getCell();
 
    double cv[6];
    cv[0] = lrlCell[0];
    cv[1] = lrlCell[1];
    cv[2] = lrlCell[2];
-   cv[3] = lrlCell[3] * radiansToDegrees;
-   cv[4] = lrlCell[4] * radiansToDegrees;
-   cv[5] = lrlCell[5] * radiansToDegrees;
+   cv[3] = lrlCell[3];
+   cv[4] = lrlCell[4];
+   cv[5] = lrlCell[5];
 
    double ce[6];
    controls.getErrors(ce);
@@ -42,15 +42,15 @@ void proc_bgaol(Bgaol::Program& bgaol, const LatticeCell& cell, const BgaolContr
 
 int main(int argc, char* argv[])
 {
-   std::cout << "; CmdBGAOL" << std::endl;
+   std::cout << "; CmdBgaol" << std::endl;
 
    try {
-      WebIO webio(argc, argv, "CmdBGAOL", 0);
+      WebIO webio(argc, argv, "CmdBgaol.", 0);
 
       BgaolControls controls;
       controls.setWebRun(webio.m_hasWebInstructions);
 
-      const BasicProgramInput<BgaolControls> dc_setup("CmdBGAOL", controls);
+      const BasicProgramInput<BgaolControls> dc_setup("CmdBgaol", controls);
 
       if (controls.shouldShowHelp()) {
          ShowBgaolHelp();
@@ -81,7 +81,7 @@ int main(int argc, char* argv[])
       for (const auto& input : dc_setup.getInputList()) {
          if (controls.shouldShowDetails())
          {
-            std::cout << ";CmdBGAOL " << input;
+            std::cout << ";CmdBgaol " << input;
          }
          proc_bgaol(bgaol, input, controls);
       }

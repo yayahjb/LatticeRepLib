@@ -17,8 +17,10 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
 #pragma warning( disable : 4100) //  unreferenced formal parameter
 #pragma warning( disable : 4702) //  unreachable code
+#endif
 
 std::vector<MatS6> MatS6::vS6_Refl = MatS6::GetReflections();
 
@@ -222,7 +224,7 @@ MatS6::MatS6(const std::vector<double>& v)
    }
 }
 
-MatS6& MatS6::operator= (const MatB4& v) {
+MatS6& MatS6::operator= (const MatB4& /*v*/) {
    m_mat.resize(36);
    throw("we don't know how to do this");
    return *this;
@@ -314,7 +316,7 @@ MatS6 MatS6::operator/ (const double d) const {
 }
 
 bool MatS6::operator< (const MatS6& m) const {
-   for (int i = 0; i < m_mat.size(); ++i) {
+   for (size_t i = 0; i < m_mat.size(); ++i) {
       if (m_mat[i] < m.m_mat[i]) return true;
       if (m_mat[i] > m.m_mat[i]) return false;
    }

@@ -1,4 +1,6 @@
+#ifdef _WIN32
 #pragma warning (disable: 4189) // Visual Studio -- local variable is initialized but not referenced
+#endif
 
 #ifndef P3UTILITIES_H
 #define P3UTILITIES_H
@@ -107,7 +109,7 @@ static std::vector<P3> GeneratePermutedP3s(const P3& input) {
 }
 
 
-static LRL_Cell ReduceCellScalar(const LRL_Cell& input) {
+inline LRL_Cell ReduceCellScalar(const LRL_Cell& input) {
    LRL_Cell current = input;
    double currentCost = P3_Reduce::P3Cost(P3(current));
    const double epsilon = 1e-6;
@@ -157,7 +159,7 @@ static LRL_Cell ReduceCellScalar(const LRL_Cell& input) {
 //}
 
 
-static P3 PerturbP3(const P3& p3, const double magnitude) {
+inline P3 PerturbP3(const P3& p3, const double magnitude) {
    static const bool debug = false;
    // Step 1: Generate a random P3 vector
    P3 randomVector = P3(Polar::rand());

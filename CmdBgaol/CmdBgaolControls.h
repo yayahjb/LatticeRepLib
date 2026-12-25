@@ -18,7 +18,7 @@
 class BgaolControls : public BaseControlVariables {
 public:
    friend std::ostream& operator<< (std::ostream& os, const BgaolControls& ctrl) {
-      os << "; CmdBGAOL Controls" << std::endl;
+      os << "; CmdBgaol   Controls" << std::endl;
       os << ";   from the web " << ((ctrl.hasWebInput) ? "true" : "false") << std::endl;
       os << "; showDetails " << ((ctrl.showDetails) ? "true" : "false") << std::endl;
       os << "; compact output " << ((ctrl.compactOutput) ? "true" : "false") << std::endl;
@@ -245,7 +245,7 @@ private:
       if (std::fabs(value - defaultValue) <= 1.0e-6 * defaultValue) value = defaultValue;
    }
 
-   static const char* Mark(const bool changed) {
+   static const std::string Mark(const bool changed) {
       return changed ? "   <-- changed" : "";
    }
 

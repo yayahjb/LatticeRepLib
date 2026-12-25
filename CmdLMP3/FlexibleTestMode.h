@@ -3,7 +3,7 @@
 
 #include "Programheader.h"
 #include "MatchPresentation.h"
-#include "Displaydispatch.h"
+#include "DisplayDispatch.h"
 #include "LRL_Cell_Degrees.h"
 #include "MatchPair.h"
 #include "P3RelativeThresholds.h"
@@ -18,6 +18,10 @@
 #include <map>
 #include <cmath>
 #include <chrono>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 class FlexibleTestCase {
 public:

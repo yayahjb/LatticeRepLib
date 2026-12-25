@@ -2,13 +2,13 @@
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <utility>
 
 #include "DC.h"
 #include "Definitions.h"
 #include "Generated_IT_Types.h"
 #include"LatticeConverter.h"
-#include "LRL_ReadLatticeData.h"
 #include "LRL_StringTools.h"
 #include "G6.h"
 #include "NCDist.h"

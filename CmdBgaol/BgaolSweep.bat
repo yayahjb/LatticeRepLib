@@ -1,10 +1,10 @@
 @echo off
 rem ========================================================================
-rem BgaolSweep.bat -- run CmdBGAOL on one cell for every combination of
+rem BgaolSweep.bat -- run CmdBgaol on one cell for every combination of
 rem the search constants listed below, and collect the results.
 rem
 rem How to use:
-rem   1. Put this file in the folder with CmdBGAOL.exe (for example
+rem   1. Put this file in the folder with CmdBgaol.exe (for example
 rem      x64\Release), or set PROGRAM below to its full path.
 rem   2. Edit the lists below. Each list is values separated by spaces.
 rem      A list with one value holds that constant fixed.
@@ -22,7 +22,7 @@ rem NVMAX 20000) of a cell like 3BNJ takes 10 to 20 seconds.
 rem ========================================================================
 
 rem ---- the program, the cell, and its errors -----------------------------
-set "PROGRAM=CmdBGAOL.exe"
+set "PROGRAM=CmdBgaol.exe"
 set "CELL=I 119.353 119.47 184.789 89.76 89.9 90.22"
 set "SIGMAS=0.2 0.2 0.2 0.3 0.3 0.3"
 

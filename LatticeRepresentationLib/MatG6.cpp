@@ -12,8 +12,10 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
 #pragma warning( disable : 4702) //  unreachable code
 #pragma warning( disable : 4100) //  unreferenced formal parameter
+#endif
 
 std::vector<MatG6> MatG6::vG6_Refl = MatG6::GetReflections();
 
@@ -80,7 +82,7 @@ MatG6::MatG6(const std::vector<double>& v)
    }
 }
 
-MatG6& MatG6::operator= (const MatB4& m) {
+MatG6& MatG6::operator= (const MatB4& /*m*/) {
    m_mat.resize(36);
    throw("we don't know how to do this");
    return *this;
@@ -303,7 +305,7 @@ bool IsBetter(const MatG6& m1, const MatG6& m2) {
    return m1.norm() < m2.norm();
 }
 
-void MatG6::ReplaceTwosInRows7x7(MatG6& m) {
+void MatG6::ReplaceTwosInRows7x7(MatG6& /*m*/) {
    throw;
 }
 

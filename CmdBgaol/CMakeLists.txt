@@ -49,3 +49,11 @@ if(NOT MSVC)
 endif()
 
 target_link_libraries(CmdBgaol PUBLIC InputHandler LatticeRepresentationLib LRLTools)
+
+# Smoke test (runs even without a Fortran compiler)
+if(BUILD_TESTING)
+  add_test(NAME cmdbgaol_smoke
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:CmdBgaol>
+            -DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/smoke.in
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/smoke.cmake)
+endif()

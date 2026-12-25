@@ -13,7 +13,7 @@
 #include <set>
 #include <vector>
 
-#ifdef _WIN32
+#ifdef _MSC_VER
 #pragma warning( disable : 4505) // unreferenced local function has been removed
 #endif
 
@@ -98,6 +98,7 @@ explicit Vector_3( const double a )
 // Description: copy constructor
 //
 /*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
+Vector_3& operator= ( const Vector_3& ) = default;
 Vector_3 ( const Vector_3& o )
 //-------------------------------------------------------------------------------------
 {
@@ -295,7 +296,7 @@ static Vector_3 GetCenterOfMass( const ContainerType& lv )
     inline double operator[] ( const size_t i ) const
     //-------------------------------------------------------------------------------------
     {
-       size_t n = ( i<0 ) ? 0 : i;
+       size_t n = i;
         if( i > 2 ) n = 2;
         return (v[n]);
     }
@@ -303,7 +304,7 @@ static Vector_3 GetCenterOfMass( const ContainerType& lv )
     inline double& operator[] ( const size_t i )
     //-------------------------------------------------------------------------------------
     {
-       size_t n = ( i<0 ) ? 0 : i;
+       size_t n = i;
         if( i > 2 ) n = 2;
         return (v[n]);
     }
@@ -316,7 +317,7 @@ static Vector_3 GetCenterOfMass( const ContainerType& lv )
     inline double at ( const size_t i ) const
     //-------------------------------------------------------------------------------------
     {
-       size_t n = ( i<0 ) ? 0 : i;
+       size_t n = i;
         if( i > 2 ) n = 2;
         return (v[n]);
     }
@@ -387,10 +388,11 @@ Matrix_3x3( const Matrix_3x3& o )
 Matrix_3x3(const std::string& s) {
    for (size_t i = 0; i < 9; ++i) m[i] = 0.0;
    std::istringstream istr(s);
+   // Dec 2026: the old loop (i < 10, test before reading) could write m[9],
+   // past the end of the array, e.g. for a string with a trailing space.
    double d;
    int i = 0;
-   while (istr && !istr.eof() && i < 10) {
-      istr >> d;
+   while (i < 9 && istr >> d) {
       m[i] = d;
       ++i;
    }
@@ -888,8 +890,8 @@ static std::vector<Matrix_3x3> generateUnimodularMatrices() {
 /*=========================================================================================*/
 /* start of non-class functions */
 /*=========================================================================================*/
-static Vector_3 UnitV( const Vector_3& v ) { return( v/v.Norm( ) ); }
-static Matrix_3x3 UnitMatrix( void ) { return( Matrix_3x3( 1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0 ) ); }
+inline Vector_3 UnitV( const Vector_3& v ) { return( v/v.Norm( ) ); }
+inline Matrix_3x3 UnitMatrix( void ) { return( Matrix_3x3( 1.0,0.0,0.0, 0.0,1.0,0.0, 0.0,0.0,1.0 ) ); }
 
 inline bool operator<(const Matrix_3x3& lhs, const Matrix_3x3& rhs) {
    // Compare elements lexicographically

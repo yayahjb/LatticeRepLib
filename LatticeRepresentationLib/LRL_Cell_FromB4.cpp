@@ -10,7 +10,9 @@
 #include <cmath>
 #include <iostream>
 
-static const double mypi = 4.0 * atan(1.0);
+#ifndef M_PI
+static const double M_PI = 4.0 * atan(1.0);
+#endif
 
 LRL_Cell::LRL_Cell(const B4& b4)
 {
@@ -37,9 +39,9 @@ LRL_Cell::LRL_Cell(const B4& b4)
    const double gamma = acos(a.Dot(b) / (a_len * b_len));
 
    // For nearly cubic cells, check if we need to adjust orientation
-   if (std::abs(alpha - mypi / 2) < 0.1 &&
-      std::abs(beta - mypi / 2) < 0.1 &&
-      std::abs(gamma - mypi / 2) < 0.1) {
+   if (std::abs(alpha - M_PI / 2) < 0.1 &&
+      std::abs(beta - M_PI / 2) < 0.1 &&
+      std::abs(gamma - M_PI / 2) < 0.1) {
 
       // Check the handedness using all four vectors
       Vector_3 crossProduct = a.Cross(b);
@@ -55,12 +57,12 @@ LRL_Cell::LRL_Cell(const B4& b4)
       // flip two angles (not just one) to maintain an equivalent cell
       if (!rightHanded) {
          // Flip both alpha and beta
-         adjustedAlpha = mypi - alpha;
-         adjustedBeta = mypi - beta;
+         adjustedAlpha = M_PI - alpha;
+         adjustedBeta = M_PI - beta;
 
          // Alternative: flip beta and gamma
-         // adjustedBeta = mypi - beta;
-         // adjustedGamma = mypi - gamma;
+         // adjustedBeta = M_PI - beta;
+         // adjustedGamma = M_PI - gamma;
       }
 
       // Return the LRL_Cell with adjusted parameters

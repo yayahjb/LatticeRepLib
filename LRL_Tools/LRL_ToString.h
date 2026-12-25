@@ -21,11 +21,11 @@
 #include "StoreResults.h"
 
 
-#ifdef _WIN32
+#ifdef _MSC_VER
 #pragma warning( disable : 4505) // unreferenced local function has been removed
 #endif
 
-static std::string LRL_ToString( const char c ) {
+inline std::string LRL_ToString( const char c ) {
    return std::string( 1, c );
 }
 

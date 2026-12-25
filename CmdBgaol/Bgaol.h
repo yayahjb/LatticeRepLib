@@ -24,14 +24,14 @@
 //
 // Removed after translation: the Fortran's own input processing (the stdin
 // reader for cells and the lattice-symbol line, its Y/N prompts, TITLE and
-// HELP lines). CmdBGAOL reads the input with InputHandler and calls
+// HELP lines). CmdBgaol reads the input with InputHandler and calls
 // Program::AnalyzeSuppliedCell for each cell. The analysis and both searches
 // (MKGAOL, and MKREFL when RunOptions::combmode is set) are unchanged.
 //
 // Copyright 1996, 2026, L. C. Andrews and H. J. Bernstein.
 // You may redistribute this program under the terms of the GPL, or the
 // functions and subroutines of this program as an API under the terms of
-// the LGPL (see BGAOL/gpl.txt and BGAOL/lgpl.txt).
+// the LGPL (see FBGAOL/gpl.txt and FBGAOL/lgpl.txt).
 
 #include <cfloat>
 #include <climits>
@@ -2856,7 +2856,7 @@ inline void GenSeeds(const double* gvec, const double* ge, double* seeds,
 // Options normally set by INPCEL
 // The constants of the candidate searches (MKREFL and MKGAOL). The defaults
 // are the Fortran values, which were chosen with small-molecule cells; they
-// can be changed for experiments (CmdBGAOL controls).
+// can be changed for experiments (CmdBgaol controls).
 struct SearchConstants {
    // duplicate distance DMIN = MIN(dminCap, dminFraction * ERRSIZ), in G6 (A^2);
    // MKREFL uses dminFraction * ERRSIZ alone

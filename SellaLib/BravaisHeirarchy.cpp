@@ -1,5 +1,7 @@
+#ifdef _MSC_VER
 #pragma warning (disable: 4100) // Visual Studio --  unreferenced formal parameter
 #pragma warning (disable: 4996) // Visual Studio -- localtime may not be safe
+#endif
 
 #include "BravaisHeirarchy.h"
 #include "DeloneFitResults.h"
@@ -37,6 +39,7 @@ std::string BravaisHeirarchy::BoilerPlate_2() {
       createBHFooter(980) +
       "\n"
       "   </g>\n"
+      "</g>\n"
       "\n"
       "   </svg>\n"
       "\n"
@@ -133,9 +136,14 @@ std::string BravaisHeirarchy::ScoreLabels(const std::vector<std::pair<std::strin
 std::string BravaisHeirarchy::BoilerPlate_1() {
    return
       "<?xml version=\"1.0\" standalone=\"no\" ?>\n"
-      "<!--the width and height set the total pixel output of the image in the browser-->\n"
-      "<!--whatever is within the viewbox will be remapped to show in this size-->\n"
-      "<svg width=\"1000\" height=\"800\" viewBox=\"0,0, 1000 800\"  version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n"
+      // Fixed physical size in mm and a 60-unit white margin around the
+      // original 1000 x 800 drawing (2026-12-13): with a size in pixels,
+      // LibreOffice Draw (SVG -> EPS) mis-sizes the page and shifts the
+      // drawing up and left, clipping it. The outer group is closed in
+      // BoilerPlate_2.
+      "<svg width=\"180mm\" height=\"147.9mm\" viewBox=\"0 0 1120 920\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n"
+      "<rect x=\"0\" y=\"0\" width=\"1120\" height=\"920\" fill=\"white\" stroke=\"white\" stroke-width=\"1\" />\n"
+      "<g transform=\"translate(60,60)\">\n"
       "\n"
       "<g\n"
       "   transform=\" translate(-50, -100)   scale( .8 )\">\n"
@@ -234,30 +242,6 @@ std::string BravaisHeirarchy::BoilerPlate_1() {
       "<text x=\"150\" y=\"940\" font-size=\"20\" >The dashed lines indicate \"conjugate\" relationships between the types.</text>\n"
       ;
 }
-
-//std::string FormatCellData(
-//   const LRL_ReadLatticeData& input,
-//   const S6& reducedCell)
-//{
-//   std::string inputText;
-//   inputText +=
-//      "\n;INPUT:\n" +
-//      input.GetStrCell() + "\n" +
-//      LRL_ToString(";Cell ", LRL_Cell_Degrees(input.GetCell())) + "\n" +
-//      LRL_ToString("G6 ", G6((input.GetCell())), "\n") +
-//      LRL_ToString("S6 ", S6((input.GetCell())), "\n") +
-//      LRL_ToString("C3 ", C3((input.GetCell())), "\n");
-//
-//   inputText +=
-//      "\n;SELLING REDUCED:\n" +
-//      LRL_ToString(";Cell ", LRL_Cell_Degrees(reducedCell)) + "\n" +
-//      LRL_ToString("G6 ", G6(reducedCell), "\n") +
-//      LRL_ToString("S6 ", S6(reducedCell), "\n") +
-//      LRL_ToString("C3 ", C3(reducedCell), "\n");
-//
-//   std::cout << inputText << std::endl;
-//   return std::string();
-//}
 
 BravaisChainFailures BravaisHeirarchy::CheckOneBravaisChain(
    const std::vector<std::string>& bravaisChain,

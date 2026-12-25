@@ -1,4 +1,6 @@
+#ifdef _MSC_VER
 #pragma warning (disable: 4100) // Visual Studio --  unreferenced formal parameter
+#endif
 
 #ifndef BRAVAISHEIRARCHY_H
 #define BRAVAISHEIRARCHY_H
@@ -6,7 +8,6 @@
 #include "C3.h"
 #include "DeloneFitResults.h"
 //#include "GenerateLatticeTypeExamples.h"
-#include "LRL_ReadLatticeData.h"
 #include "LatticeCell.h"
 #include "PairReporter.h"
 #include "S6.h"
