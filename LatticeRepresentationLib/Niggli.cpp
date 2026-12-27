@@ -12,6 +12,7 @@
 #include "Selling.h"
 #include "StoreResults.h"
 
+#include <algorithm>
 #include <cfloat>
 #include <cmath>
 #include <cstdlib>
@@ -19,6 +20,18 @@
 #include <iostream>
 
 #include <string>
+
+// Dec 2026: the smallest tolerance the reductions use, as a fraction of the
+// size (norm) of the input G6. Equal values (g1 == g2, g4 == -g2, ...) differ
+// by rounding of about 1.0E-16 times the largest numbers handled, which are
+// the input's; a delta smaller than that cannot see the ties, and boundary
+// lattices (cubic F, tetragonal I, ...) came out wrong or hit the cycle limit
+// with delta 0 or 1.0E-12. Tested: 1.0E-13 is enough, 1.0E-12 leaves margin.
+static const double g_relativeDeltaFloor = 1.0E-12;
+
+static double EffectiveDelta(const double delta, const G6& vi) {
+   return std::max(delta, g_relativeDeltaFloor * vi.norm());
+}
 
 //StoreResults<std::string, G6> g_store(5);
 
@@ -258,6 +271,11 @@ void Niggli::MKnormWithoutMatrices(const G6& vi, G6& vout, const double delta) {
 
    size_t count = 0;
 
+   // Dec 2026: the tie conditions below (g1 == g2 => |g4| <= |g5|, and
+   // g2 == g3 => |g5| <= |g6|) used to apply only when delta < 1.0E-12, so
+   // with the deltas Reduce passes (1.0E-4, 1.0E-12) they never ran, and
+   // lattices with equal edges (e.g. cubic F, tetragonal I) were often left
+   // in a non-Niggli setting. Ties are now tested within delta.
    // assure that g1<=g2<=g3
    while (again && (count < 5))
    {
@@ -266,8 +284,8 @@ void Niggli::MKnormWithoutMatrices(const G6& vi, G6& vout, const double delta) {
 
       //std::string sptext;
       if ((fabs(vin[0]) > fabs(vin[1]) + delta + 1.e-12 * (vin[0] + vin[1])) ||
-         (fabs(vin[0] - vin[1]) < 1.e-38 + 1.e-12 * fabs(vin[0] + vin[1])
-            && delta<1.0E-12 && fabs(vin[3])>fabs(vin[4]) +
+         (fabs(vin[0] - vin[1]) <= delta + 1.e-12 * fabs(vin[0] + vin[1])
+            && fabs(vin[3]) > fabs(vin[4]) +
             delta + 1.e-12 * (fabs(vin[3]) + fabs(vin[4]))))
       { // SP1   0,1  3,4
          //mat = sp1;
@@ -278,8 +296,8 @@ void Niggli::MKnormWithoutMatrices(const G6& vi, G6& vout, const double delta) {
          //g_store.Store(sptext, vin);
       }
       else if ((fabs(vin[1]) > fabs(vin[2]) + delta + 1.e-12 * (vin[1] + vin[2])) ||
-         (fabs(vin[1] - vin[2]) < 1.e-38 + 1.e-12 * fabs(vin[1] + vin[2])
-            && delta<1.0E-12 && fabs(vin[4])>fabs(vin[5]) +
+         (fabs(vin[1] - vin[2]) <= delta + 1.e-12 * fabs(vin[1] + vin[2])
+            && fabs(vin[4]) > fabs(vin[5]) +
             delta + 1.e-12 * (fabs(vin[4]) + fabs(vin[5]))))
       { // SP2 1,2  4,5
          //mat = sp2;
@@ -471,9 +489,10 @@ void Niggli::MKnorm(const G6& vi, MatG6& m, G6& vout, const double delta) {
       again = false;
 
       std::string sptext;
+      // tie conditions: see the Dec 2026 note in MKnormWithoutMatrices
       if ((fabs(vin[0]) > fabs(vin[1]) + delta + 1.e-12 * (vin[0] + vin[1])) ||
-         (fabs(vin[0] - vin[1]) < 1.e-38 + 1.e-12 * fabs(vin[0] + vin[1])
-            && delta<1.0E-12 && fabs(vin[3])>fabs(vin[4]) +
+         (fabs(vin[0] - vin[1]) <= delta + 1.e-12 * fabs(vin[0] + vin[1])
+            && fabs(vin[3]) > fabs(vin[4]) +
             delta + 1.e-12 * (fabs(vin[3]) + fabs(vin[4]))))
       { // SP1
          mat = sp1;
@@ -482,8 +501,8 @@ void Niggli::MKnorm(const G6& vi, MatG6& m, G6& vout, const double delta) {
          sptext = "SP1";
       }
       else if ((fabs(vin[1]) > fabs(vin[2]) + delta + 1.e-12 * (vin[1] + vin[2])) ||
-         (fabs(vin[1] - vin[2]) < 1.e-38 + 1.e-12 * fabs(vin[1] + vin[2])
-            && delta<1.0E-12 && fabs(vin[4])>fabs(vin[5]) +
+         (fabs(vin[1] - vin[2]) <= delta + 1.e-12 * fabs(vin[1] + vin[2])
+            && fabs(vin[4]) > fabs(vin[5]) +
             delta + 1.e-12 * (fabs(vin[4]) + fabs(vin[5]))))
       { // SP2
          mat = sp2;
@@ -617,6 +636,7 @@ void Niggli::MKnorm(const G6& vi, MatG6& m, G6& vout, const double delta) {
    // Accumulate the total transformation from the input vector into vout and
    // the total transformation itself into matrix m.
    vout = mat * vin;
+   m = mat * m;  // Dec 2026: the sign change was left out of m
    //   DEBUG_REPORT_STRING(LRL_ToString( "      MKNORM input  "+sptext2+"  ", vi));;
    //   DEBUG_REPORT_STRING(LRL_ToString( "      MKNORM output "+sptext2+"  ", vout));;
    //std::cout << std::flush;
@@ -657,8 +677,9 @@ bool Niggli::Reduce(const G6& vi, G6& vout, const bool sellingFirst) {
    }
 }
 
-bool Niggli::ReduceWithoutMatrices(const G6& vi, G6& vout, const double delta)
+bool Niggli::ReduceWithoutMatrices(const G6& vi, G6& vout, const double deltaIn)
 {
+   const double delta = EffectiveDelta(deltaIn, vi);
 
    if (Niggli::IsNiggli(vi, delta)) {
       vout = vi;
@@ -905,13 +926,15 @@ bool Niggli::ReduceWithoutMatrices(const G6& vi, G6& vout, const double delta)
 //              vector and the matrix that changes the input vector to the
 //              reduced one
 /*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
-bool Niggli::Reduce(const G6& vi, MatG6& m, G6& vout, const double delta)
+bool Niggli::Reduce(const G6& vi, MatG6& m, G6& vout, const double deltaIn)
 {
+   const double delta = EffectiveDelta(deltaIn, vi);
 
    MatG6 accumulator = MatG6::Eye();
 
    if (IsNiggli(vi)) {
       vout = vi;
+      m = MatG6::Eye();  // Dec 2026: m was left as the caller passed it
       return true;
    }
 
@@ -1220,42 +1243,52 @@ bool Niggli::IsNiggli(const D7& d) {
    return IsNiggli(g);
 }
 
+// Dec 2026: rewritten from the Niggli conditions as stated by Krivy & Gruber
+// (1976), Acta Cryst. A32, 297-298. Zero counts as negative (the sign
+// convention used throughout LatticeRepLib). delta is an absolute tolerance:
+// a <= b is tested as a <= b + delta, and a == b as |a - b| <= delta.
+// The earlier version rejected every all-positive cell, tested g4 == g2
+// (not -g2) in the all-negative special conditions, left g6 out of
+// 2g1 + 2g5 + g6 <= 0, and had no g1 == g2 condition.
 bool Niggli::IsNiggli(const G6& v, const double delta) {
-   const double& g1 = v[0];
-   const double& g2 = v[1];
-   const double& g3 = v[2];
-   const double& g4 = v[3];
-   const double& g5 = v[4];
-   const double& g6 = v[5];
+   const double g1 = v[0];
+   const double g2 = v[1];
+   const double g3 = v[2];
+   const double g4 = v[3];
+   const double g5 = v[4];
+   const double g6 = v[5];
 
-   if (g1 <= 0.0) return false;
-   if (g2 <= 0.0) return false;
-   if (g3 <= 0.0) return false;
+   // the cell itself
+   if (g1 <= 0.0 || g2 <= 0.0 || g3 <= 0.0) return false;
+   if (g1 > g2 + delta) return false;
+   if (g2 > g3 + delta) return false;
 
-   if (g1 > g2) return false;
-   if (g2 > g3) return false;
+   // all positive (type I) or all zero-or-negative (type II)
+   const bool allPositive = g4 > 0.0 && g5 > 0.0 && g6 > 0.0;
+   const bool allNegative = g4 <= 0.0 && g5 <= 0.0 && g6 <= 0.0;
+   if (!allPositive && !allNegative) return false;
 
-   if (abs(g4) > g2) return false;
-   if (abs(g5) > g1) return false;
-   if (abs(g6) > g1) return false;
-   int nneg = 0;
-   for (size_t i = 3; i < 6; ++i) if (v[i] <= 0.0) ++nneg;
-   if (nneg != 0 && nneg != 3) return false;
+   // main conditions
+   if (std::fabs(g4) > g2 + delta) return false;
+   if (std::fabs(g5) > g1 + delta) return false;
+   if (std::fabs(g6) > g1 + delta) return false;
+   if (g1 + g2 + g4 + g5 + g6 < -delta) return false;   // g3 <= |a+b+c|^2
 
-   if (g4 == g2 && g6 > 2.0 * g5) return false;
-   if (g5 == g1 && g6 > 2.0 * g4) return false;
-   if (g6 == g1 && g5 > 2.0 * g4) return false;
+   // special conditions, on the boundaries
+   if (std::fabs(g1 - g2) <= delta && std::fabs(g4) > std::fabs(g5) + delta) return false;
+   if (std::fabs(g2 - g3) <= delta && std::fabs(g5) > std::fabs(g6) + delta) return false;
 
-
-   if (abs(g2 - g3) < delta && abs(g5) > abs(g6)) return false;
-   if (abs(g3) > g1 + g2 + g3 + g4 + g5 + g6) return false;
-
-   if (g4 == g2 && g6 != 0) return false;
-   if (g5 == g1 && g6 != 0) return false;
-   if (g6 == g1 && g5 != 0) return false;
-
-   if (g3 == (g1 + g2 + g3 + g4 + g5 + g6) && 2.0 * (g1 + g5) > 0.0) return false;
-   if (nneg == 0 && (g4 + g5 + g6 + g1 + g2) > 0.0) return false;
+   if (allPositive) {
+      if (std::fabs(g4 - g2) <= delta && g6 > 2.0 * g5 + delta) return false;
+      if (std::fabs(g5 - g1) <= delta && g6 > 2.0 * g4 + delta) return false;
+      if (std::fabs(g6 - g1) <= delta && g5 > 2.0 * g4 + delta) return false;
+   }
+   else {
+      if (std::fabs(g4 + g2) <= delta && std::fabs(g6) > delta) return false;
+      if (std::fabs(g5 + g1) <= delta && std::fabs(g6) > delta) return false;
+      if (std::fabs(g6 + g1) <= delta && std::fabs(g5) > delta) return false;
+      if (std::fabs(g1 + g2 + g4 + g5 + g6) <= delta && 2.0 * g1 + 2.0 * g5 + g6 > delta) return false;
+   }
    return true;
 }
 
@@ -1265,8 +1298,9 @@ void Niggli::ShowStoreResults() {
 
 
 
-bool Niggli::ReduceWithTransforms(const G6& vi, MatG6& mG6, Matrix_3x3& m3d, G6& vout, const double delta)
+bool Niggli::ReduceWithTransforms(const G6& vi, MatG6& mG6, Matrix_3x3& m3d, G6& vout, const double deltaIn)
 {
+   const double delta = EffectiveDelta(deltaIn, vi);
    // This implementation follows the logic of Niggli::Reduce and tracks both G6 and 3D matrices
 
    if (Niggli::IsNiggli(vi)) {
@@ -1299,19 +1333,20 @@ bool Niggli::ReduceWithTransforms(const G6& vi, MatG6& mG6, Matrix_3x3& m3d, G6&
       Matrix_3x3 mat3D = spnull_3D;
 
       // MKnorm: assure that g1<=g2<=g3
+      // (tie conditions: see the Dec 2026 note in MKnormWithoutMatrices)
       while (againMK && (mkCycleCount <= 5)) {
          ++mkCycleCount;
          againMK = false;
 
          if ((fabs(vin[0]) > fabs(vin[1]) + delta + 1.e-12 * (vin[0] + vin[1])) ||
-            (fabs(vin[0] - vin[1]) < 1.e-38 + 1.e-12 * fabs(vin[0] + vin[1]) &&
-               delta < 1.0E-12 && fabs(vin[3]) > fabs(vin[4]) + delta + 1.e-12 * (fabs(vin[3]) + fabs(vin[4])))) {
+            (fabs(vin[0] - vin[1]) <= delta + 1.e-12 * fabs(vin[0] + vin[1]) &&
+               fabs(vin[3]) > fabs(vin[4]) + delta + 1.e-12 * (fabs(vin[3]) + fabs(vin[4])))) {
             matG6 = sp1;
             mat3D = sp1_3D;
             againMK = true;
          } else if ((fabs(vin[1]) > fabs(vin[2]) + delta + 1.e-12 * (vin[1] + vin[2])) ||
-            (fabs(vin[1] - vin[2]) < 1.e-38 + 1.e-12 * fabs(vin[1] + vin[2]) &&
-               delta < 1.0E-12 && fabs(vin[4]) > fabs(vin[5]) + delta + 1.e-12 * (fabs(vin[4]) + fabs(vin[5])))) {
+            (fabs(vin[1] - vin[2]) <= delta + 1.e-12 * fabs(vin[1] + vin[2]) &&
+               fabs(vin[4]) > fabs(vin[5]) + delta + 1.e-12 * (fabs(vin[4]) + fabs(vin[5])))) {
             matG6 = sp2;
             mat3D = sp2_3D;
             againMK = true;
@@ -1432,14 +1467,14 @@ bool Niggli::ReduceWithTransforms(const G6& vi, MatG6& mG6, Matrix_3x3& m3d, G6&
                step_mat3D = spnull_3D;
 
                if ((fabs(vtemp[0]) > fabs(vtemp[1]) + delta + 1.e-12 * (vtemp[0] + vtemp[1])) ||
-                  (fabs(vtemp[0] - vtemp[1]) < 1.e-38 + 1.e-12 * fabs(vtemp[0] + vtemp[1]) &&
-                     delta < 1.0E-12 && fabs(vtemp[3]) > fabs(vtemp[4]) + delta + 1.e-12 * (fabs(vtemp[3]) + fabs(vtemp[4])))) {
+                  (fabs(vtemp[0] - vtemp[1]) <= delta + 1.e-12 * fabs(vtemp[0] + vtemp[1]) &&
+                     fabs(vtemp[3]) > fabs(vtemp[4]) + delta + 1.e-12 * (fabs(vtemp[3]) + fabs(vtemp[4])))) {
                   step_matG6 = sp1;
                   step_mat3D = sp1_3D;
                   againMK = true;
                } else if ((fabs(vtemp[1]) > fabs(vtemp[2]) + delta + 1.e-12 * (vtemp[1] + vtemp[2])) ||
-                  (fabs(vtemp[1] - vtemp[2]) < 1.e-38 + 1.e-12 * fabs(vtemp[1] + vtemp[2]) &&
-                     delta < 1.0E-12 && fabs(vtemp[4]) > fabs(vtemp[5]) + delta + 1.e-12 * (fabs(vtemp[4]) + fabs(vtemp[5])))) {
+                  (fabs(vtemp[1] - vtemp[2]) <= delta + 1.e-12 * fabs(vtemp[1] + vtemp[2]) &&
+                     fabs(vtemp[4]) > fabs(vtemp[5]) + delta + 1.e-12 * (fabs(vtemp[4]) + fabs(vtemp[5])))) {
                   step_matG6 = sp2;
                   step_mat3D = sp2_3D;
                   againMK = true;

@@ -7,6 +7,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+# Project reference: InputHandler
+if(NOT TARGET InputHandler)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../InputHandler" "${CMAKE_CURRENT_BINARY_DIR}/ref_InputHandler")
+endif()
+
 # Project reference: LatticeRepresentationLib
 if(NOT TARGET LatticeRepresentationLib)
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib" "${CMAKE_CURRENT_BINARY_DIR}/ref_LatticeRepresentationLib")
@@ -19,12 +24,17 @@ endif()
 
 add_executable(CmdSort
     CmdSort.cpp
+    CmdSortControls.h
+    CmdSortTests.h
+    HelpCmdSort.h
 )
 
 set_target_properties(CmdSort PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 
 target_include_directories(CmdSort PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/.
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${CMAKE_CURRENT_SOURCE_DIR}/../InputHandler
     ${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools
     ${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib
 )
@@ -36,7 +46,9 @@ if(WIN32)
 endif()
 
 if(NOT MSVC)
-  target_compile_options(CmdSort PRIVATE -Wall)
+  # -Wno-unknown-pragmas: the OpenMP pragmas in CS6Dist.h, D7Dist.h and NCDist.h
+  # are ignored here, as in the Visual Studio build (no OpenMP for programs)
+  target_compile_options(CmdSort PRIVATE -Wall -Wno-unknown-pragmas)
 endif()
 
-target_link_libraries(CmdSort PUBLIC LatticeRepresentationLib LRLTools)
+target_link_libraries(CmdSort PUBLIC InputHandler LatticeRepresentationLib LRLTools)

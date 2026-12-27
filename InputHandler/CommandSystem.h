@@ -5,6 +5,7 @@
 #include "LRL_StringTools.h"
 #include "TNear.h"
 #include <functional>
+#include <set>
 #include <string>
 
 class BaseControlVariables;  // Forward declaration
@@ -12,10 +13,12 @@ class BaseControlVariables;  // Forward declaration
 struct Command {
    std::string name;
    std::function<void(BaseControlVariables&, const std::string&)> handler;
+   bool keepCase = false;  // Dec 2026: pass the value as typed, not in upper case
    static inline StringMatcher matcher{ 0.4 };  // Default threshold
 
-   Command(const std::string& n, std::function<void(BaseControlVariables&, const std::string&)> h)
-      : name(n), handler(h) {}
+   Command(const std::string& n, std::function<void(BaseControlVariables&, const std::string&)> h,
+      const bool keep = false)
+      : name(n), handler(h), keepCase(keep) {}
    Command() : name(""), handler(nullptr) {}
 
    Command operator-(const Command& other) const {
@@ -39,11 +42,19 @@ struct Command {
 class CommandSystem {
 private:
    CNearTree<Command> commandTree;
+   std::set<std::string> commandNames;  // exact names, upper case
 
 public:
    void registerCommand(const std::string& name,
-      std::function<void(BaseControlVariables&, const std::string&)> handler) {
-      commandTree.insert(Command(name, handler));
+      std::function<void(BaseControlVariables&, const std::string&)> handler,
+      const bool keepCase = false) {
+      commandTree.insert(Command(name, handler, keepCase));
+      commandNames.insert(LRL_StringTools::strToupper(name));
+   }
+
+   // Exact (not fuzzy) test: is this word a registered command name?
+   bool hasCommand(const std::string& name) const {
+      return commandNames.count(LRL_StringTools::strToupper(name)) != 0;
    }
 
    bool executeCommand(BaseControlVariables& controls,
@@ -53,7 +64,7 @@ public:
       Command closest;
       Command probe(LRL_StringTools::strToupper(cmdName), nullptr);
       if (commandTree.NearestNeighbor(threshold, closest, probe)) {
-         closest.handler(controls, LRL_StringTools::strToupper(value));
+         closest.handler(controls, closest.keepCase ? value : LRL_StringTools::strToupper(value));
          return true;
       }
       return false;
@@ -67,6 +78,7 @@ public:
 
    void clear() {
       commandTree = CNearTree<Command>();
+      commandNames.clear();
    }
 };
 

@@ -41,13 +41,34 @@ public:
 
    using CommandHandler = std::function<void(BaseControlVariables&, const std::string&)>;
 
-   static void registerHandler(const std::string& command, double threshold, CommandHandler handler);
+   // A handler gets its value in upper case, unless keepCase is true (for
+   // case-sensitive values, such as CmdGen's TYPE names mP, M4, m).
+   static void registerHandler(const std::string& command, double threshold, CommandHandler handler,
+      const bool keepCase = false);
    static void clearHandlers();
    static bool handleCommand(BaseControlVariables& controls,
       const std::string& command,
       const std::string& value);
 
    static std::vector<std::string> parseInputLine(const std::string& line);
+
+   // Command-line arguments as control lines (Dec 2026).
+   // Every argument is split at blanks and at '=', so COUNT=6, "COUNT 6" and
+   // COUNT = 6 are all the same. A new control line starts at each word that
+   // is a registered control keyword (exact match, any case). Web arguments
+   // (--name value) are left to WebIO. argv[0], the program name, is skipped.
+   // Words before the first keyword fill the program's positional controls
+   // (see BaseControlVariables::setPositionalControls): one word each, the
+   // last control taking all the rest. With no positional controls they are
+   // reported and ignored.
+   static std::vector<std::string> CommandLineControlLines(const int argc, char* argv[],
+      const std::vector<std::string>& positionalControls = std::vector<std::string>());
+   static std::vector<std::string> CommandLineControlLines(const std::vector<std::string>& args,
+      const std::vector<std::string>& positionalControls = std::vector<std::string>());
+
+   // Apply the command-line control lines, exactly as if they were the first
+   // lines of the input; lines read later from the input can override them.
+   static void ReadCommandLineControls(BaseControlVariables& controls, const int argc, char* argv[]);
    static void readMixedInput(BaseControlVariables& controls,
       std::vector<LatticeCell>& cells,
       std::istream& input);
