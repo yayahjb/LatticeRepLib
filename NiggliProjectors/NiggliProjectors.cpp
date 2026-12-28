@@ -14,12 +14,11 @@ NiggliProjectors::NiggliProjectors() {
 bool NiggliProjectors::isAcuteBranch(const G6& g) {
    // Acute branch: g4, g5, g6 all >= 0
    // Obtuse branch: g4, g5, g6 all <= 0
-   int positiveCount = 0;
    int negativeCount = 0;
 
-   if (g[3] > 0) positiveCount++; else if (g[3] < 0) negativeCount++;
-   if (g[4] > 0) positiveCount++; else if (g[4] < 0) negativeCount++;
-   if (g[5] > 0) positiveCount++; else if (g[5] < 0) negativeCount++;
+   if (g[3] < 0) negativeCount++;
+   if (g[4] < 0) negativeCount++;
+   if (g[5] < 0) negativeCount++;
 
    // If all positive or all zero, it's acute
    return (negativeCount == 0);
@@ -67,7 +66,7 @@ void NiggliProjectors::initializeAcuteBoundaries() {
          0,0,0,0,0,1   // g6' = g6
       };
       std::vector<double> proj = { 1,0,0,0,0,0, 0,1,0,0,0,0, 0,0,1,0,0,0, 0,0,0,0,0,0, 0,0,0,0,1,0, 0,0,0,0,0,1 };
-      acuteBoundaries.push_back(BoundaryPolytope("3", "g4 = 0", "90°", MatG6(trans), MatG6(proj)));
+      acuteBoundaries.push_back(BoundaryPolytope("3", "g4 = 0", "90 deg", MatG6(trans), MatG6(proj)));
    }
 
    // Boundary 4: g5 = 0 (ACUTE: uses R6_Plus equivalent)
@@ -81,7 +80,7 @@ void NiggliProjectors::initializeAcuteBoundaries() {
          0,0,0,0,0,1   // g6' = g6
       };
       std::vector<double> proj = { 1,0,0,0,0,0, 0,1,0,0,0,0, 0,0,1,0,0,0, 0,0,0,1,0,0, 0,0,0,0,0,0, 0,0,0,0,0,1 };
-      acuteBoundaries.push_back(BoundaryPolytope("4", "g5 = 0", "90°", MatG6(trans), MatG6(proj)));
+      acuteBoundaries.push_back(BoundaryPolytope("4", "g5 = 0", "90 deg", MatG6(trans), MatG6(proj)));
    }
 
    // Boundary 5: g6 = 0 (ACUTE: uses R7_Plus equivalent)
@@ -95,7 +94,7 @@ void NiggliProjectors::initializeAcuteBoundaries() {
          -2,0,0,0,0,1  // g6' = -2g1 + g6
       };
       std::vector<double> proj = { 1,0,0,0,0,0, 0,1,0,0,0,0, 0,0,1,0,0,0, 0,0,0,1,0,0, 0,0,0,0,1,0, 0,0,0,0,0,0 };
-      acuteBoundaries.push_back(BoundaryPolytope("5", "g6 = 0", "90°", MatG6(trans), MatG6(proj)));
+      acuteBoundaries.push_back(BoundaryPolytope("5", "g6 = 0", "90 deg", MatG6(trans), MatG6(proj)));
    }
 
    // Boundary 6/7: g2 = g4 (acute: g4 > 0, use R5_Plus)
@@ -224,7 +223,7 @@ void NiggliProjectors::initializeObtuseBoundaries() {
          0,0,0,0,0,1   // g6' = g6
       };
       std::vector<double> proj = { 1,0,0,0,0,0, 0,1,0,0,0,0, 0,0,1,0,0,0, 0,0,0,0,0,0, 0,0,0,0,1,0, 0,0,0,0,0,1 };
-      obtuseBoundaries.push_back(BoundaryPolytope("3", "g4 = 0", "90°", MatG6(trans), MatG6(proj)));
+      obtuseBoundaries.push_back(BoundaryPolytope("3", "g4 = 0", "90 deg", MatG6(trans), MatG6(proj)));
    }
 
    // Boundary 4: g5 = 0 (OBTUSE: uses R6_Minus equivalent)
@@ -238,7 +237,7 @@ void NiggliProjectors::initializeObtuseBoundaries() {
          0,0,0,0,0,1   // g6' = g6
       };
       std::vector<double> proj = { 1,0,0,0,0,0, 0,1,0,0,0,0, 0,0,1,0,0,0, 0,0,0,1,0,0, 0,0,0,0,0,0, 0,0,0,0,0,1 };
-      obtuseBoundaries.push_back(BoundaryPolytope("4", "g5 = 0", "90°", MatG6(trans), MatG6(proj)));
+      obtuseBoundaries.push_back(BoundaryPolytope("4", "g5 = 0", "90 deg", MatG6(trans), MatG6(proj)));
    }
 
    // Boundary 5: g6 = 0 (OBTUSE: uses R7_Minus equivalent)
@@ -275,7 +274,7 @@ void NiggliProjectors::initializeObtuseBoundaries() {
 
 
       std::vector<double> proj = { 1,0,0,0,0,0, 0,1,0,0,0,0, 0,0,1,0,0,0, 0,0,0,1,0,0, 0,0,0,0,1,0, 0,0,0,0,0,0 };
-      obtuseBoundaries.push_back(BoundaryPolytope("5", "g6 = 0", "90°", MatG6(trans), MatG6(proj)));
+      obtuseBoundaries.push_back(BoundaryPolytope("5", "g6 = 0", "90 deg", MatG6(trans), MatG6(proj)));
    }
 
    // Sign-only transformations (simple sign flips for Phase 1)

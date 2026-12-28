@@ -1,10 +1,15 @@
-# Generated from Yamada.vcxproj (Dec 2026, with Claude assistance), then reviewed.
+# Generated from LRL_template.vcxproj (Dec 2026, with Claude assistance), then reviewed.
 # Pattern: CmdBgaol/CMakeLists.txt.  Built from the top-level CMakeLists.txt.
 cmake_minimum_required(VERSION 3.16)
-project(Yamada LANGUAGES C CXX)
+project(LRL_template LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+# Project reference: InputHandler
+if(NOT TARGET InputHandler)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../InputHandler" "${CMAKE_CURRENT_BINARY_DIR}/ref_InputHandler")
 endif()
 
 # Project reference: LatticeRepresentationLib
@@ -17,20 +22,22 @@ if(NOT TARGET LRLTools)
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools" "${CMAKE_CURRENT_BINARY_DIR}/ref_LRLTools")
 endif()
 
-add_executable(Yamada
-    Yamada.cpp
+add_executable(LRL_template
+    LRL_template.cpp
+    TemplateControls.h
 )
 
-set_target_properties(Yamada PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
+set_target_properties(LRL_template PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 
-target_include_directories(Yamada PRIVATE
+target_include_directories(LRL_template PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/.
+    ${CMAKE_CURRENT_SOURCE_DIR}/../InputHandler
     ${CMAKE_CURRENT_SOURCE_DIR}/../LRL_Tools
     ${CMAKE_CURRENT_SOURCE_DIR}/../LatticeRepresentationLib
 )
 
 if(WIN32)
-  target_compile_definitions(Yamada PRIVATE
+  target_compile_definitions(LRL_template PRIVATE
       _CONSOLE
   )
 endif()
@@ -38,7 +45,7 @@ endif()
 if(NOT MSVC)
   # -Wno-unknown-pragmas: the OpenMP pragmas in CS6Dist.h, D7Dist.h and NCDist.h
   # are ignored here, as in the Visual Studio build (no OpenMP for programs)
-  target_compile_options(Yamada PRIVATE -Wall -Wno-unknown-pragmas)
+  target_compile_options(LRL_template PRIVATE -Wall -Wno-unknown-pragmas)
 endif()
 
-target_link_libraries(Yamada PUBLIC LatticeRepresentationLib LRLTools)
+target_link_libraries(LRL_template PUBLIC InputHandler LatticeRepresentationLib LRLTools)
