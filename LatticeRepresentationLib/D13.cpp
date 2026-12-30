@@ -23,7 +23,7 @@ std::ostream& operator<< (std::ostream& o, const D13& v) {
    o << std::fixed << std::setprecision(3);
    for (size_t i = 0; i < v.size(); ++i)
       o << std::setw(9) << v[i] << " ";
-   o << std::setprecision(oldPrecision);
+   o << std::setprecision(static_cast<int>(oldPrecision));
    o.unsetf(std::ios::floatfield);
    return o;
 }
@@ -150,11 +150,13 @@ D13& D13::operator= (const D13& v) {
 }
 
 D13 D13::operator- (void) const {
-   D13 d13;
-   d13.m_cellIsValid = false;
-   for (size_t i = 0; i < d13.size(); ++i)
-      d13[i] = -m_vec[i];
-   return d13; // unary
+   // start from a copy: a default D13 is empty, so negating into one gave an
+   // empty vector (fixed Dec 2026)
+   D13 negated(*this);
+   negated.m_cellIsValid = false;
+   for (size_t i = 0; i < negated.size(); ++i)
+      negated[i] = -m_vec[i];
+   return negated; // unary
 }
 
 D13& D13::operator+= (const D13& d13) {
@@ -163,9 +165,9 @@ D13& D13::operator+= (const D13& d13) {
    return *this;
 }
 
-D13& D13::operator-= (const D13& D13) {
-   for (size_t i = 0; i < D13.size(); ++i)
-      m_vec[i] -= D13.m_vec[i];
+D13& D13::operator-= (const D13& other) {
+   for (size_t i = 0; i < other.size(); ++i)
+      m_vec[i] -= other.m_vec[i];
    return *this;
 }
 

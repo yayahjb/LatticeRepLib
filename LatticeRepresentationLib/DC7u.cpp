@@ -23,7 +23,7 @@ std::ostream& operator<< (std::ostream& o, const DC7u& v) {
    o << std::fixed << std::setprecision(3);
    for (size_t i = 0; i < v.size(); ++i)
       o << std::setw(9) << v[i] << " ";
-   o << std::setprecision(oldPrecision);
+   o << std::setprecision(static_cast<int>(oldPrecision));
    o.unsetf(std::ios::floatfield);
    return o;
 }
@@ -141,9 +141,9 @@ DC7u& DC7u::operator+= (const DC7u& dc7u) {
    return *this;
 }
 
-DC7u& DC7u::operator-= (const DC7u& DC7u) {
-   for (size_t i = 0; i < DC7u.size(); ++i)
-      m_vec[i] -= DC7u.m_vec[i];
+DC7u& DC7u::operator-= (const DC7u& other) {
+   for (size_t i = 0; i < other.size(); ++i)
+      m_vec[i] -= other.m_vec[i];
    return *this;
 }
 

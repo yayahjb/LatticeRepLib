@@ -23,7 +23,7 @@ std::ostream& operator<< (std::ostream& o, const C3& v) {
    o << std::fixed << std::setprecision(3);
    for (size_t i = 0; i < v.size(); ++i)
       o << std::setw(9) << v[i] << " ";
-   o << std::setprecision(oldPrecision);
+   o << std::setprecision(static_cast<int>(oldPrecision));
    o.unsetf(std::ios::floatfield);
    return o;
 }
@@ -284,8 +284,8 @@ bool C3::operator== (const C3& c3) const {
    return m_c == c3.m_c;
 }
 
-bool C3::operator!= (const C3& C3) const {
-   return !((*this) == C3);
+bool C3::operator!= (const C3& other) const {
+   return !((*this) == other);
 }
 
 C3& C3::operator/= (const double d) {

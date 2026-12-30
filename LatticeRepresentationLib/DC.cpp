@@ -21,7 +21,7 @@ std::ostream& operator<< (std::ostream& o, const DC& v) {
    o << std::fixed << std::setprecision(3);
    for (size_t i = 0; i < v.size(); ++i)
       o << std::setw(9) << v[i] << " ";
-   o << std::setprecision(oldPrecision);
+   o << std::setprecision(static_cast<int>(oldPrecision));
    o.unsetf(std::ios::floatfield);
    return o;
 }
@@ -142,31 +142,33 @@ DC& DC::operator= (const DC& v) {
 }
 
 DC DC::operator- (void) const {
-   DC DC;
-   DC.m_cellIsValid = false;
-   for (size_t i = 0; i < DC.size(); ++i)
-      DC[i] = -m_vec[i];
-   return DC; // unary
+   // start from a copy: a default DC is empty, so negating into one gave an
+   // empty vector (fixed Dec 2026)
+   DC negated(*this);
+   negated.m_cellIsValid = false;
+   for (size_t i = 0; i < negated.size(); ++i)
+      negated[i] = -m_vec[i];
+   return negated; // unary
 }
 
-DC& DC::operator+= (const DC& DC) {
-   for (size_t i = 0; i < DC.size(); ++i)
-      m_vec[i] += DC.m_vec[i];
+DC& DC::operator+= (const DC& other) {
+   for (size_t i = 0; i < other.size(); ++i)
+      m_vec[i] += other.m_vec[i];
    return *this;
 }
 
-DC& DC::operator-= (const DC& DC) {
-   for (size_t i = 0; i < DC.size(); ++i)
-      m_vec[i] -= DC.m_vec[i];
+DC& DC::operator-= (const DC& other) {
+   for (size_t i = 0; i < other.size(); ++i)
+      m_vec[i] -= other.m_vec[i];
    return *this;
 }
 
-bool DC::operator== (const DC& DC) const {
-   return m_vec == DC.m_vec;
+bool DC::operator== (const DC& other) const {
+   return m_vec == other.m_vec;
 }
 
-bool DC::operator!= (const DC& DC) const {
-   return !((*this) == DC);
+bool DC::operator!= (const DC& other) const {
+   return !((*this) == other);
 }
 
 DC& DC::operator/= (const double d) {
@@ -238,7 +240,16 @@ DC& DC::operator= (const B4& v) {
 
 std::vector<double> DC::GetVector(void) const {
    std::vector<double> v;
-   for (size_t i = 0; i < 7; ++i) {
+   for (size_t i = 0; i < m_vec.size(); ++i) {
+      v.push_back((*this)[i]);
+   }
+   return v;
+}
+
+std::vector<double> DC::GetDC7Vector(void) const {
+   std::vector<double> v;
+   const size_t n = (m_vec.size() < 7) ? m_vec.size() : 7;
+   for (size_t i = 0; i < n; ++i) {
       v.push_back((*this)[i]);
    }
    return v;

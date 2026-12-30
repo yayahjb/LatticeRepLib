@@ -178,15 +178,23 @@ std::vector<S6> S6L::EliminateDuplicates(const std::vector<S6>& vs) {
 }
 
 S6L S6L::operator* (const double d) const {
-   S6L S6L(*this);
-   S6L.m_vec *= d;
-   return S6L;
+   S6L scaled(*this);
+   scaled.m_vec *= d;
+   return scaled;
+}
+
+// declared in S6L.h but never defined before Dec 2026
+S6L S6L::operator- (void) const {
+   S6L negated(*this);
+   for (size_t i = 0; i < negated.size(); ++i)
+      negated[i] = -m_vec[i];
+   return negated; // unary
 }
 
 S6L S6L::operator/ (const double d) const {
-   S6L S6L(*this);
-   S6L.m_vec /= d;
-   return S6L;
+   S6L scaled(*this);
+   scaled.m_vec /= d;
+   return scaled;
 }
 
 S6L operator*(const double d, const S6L& ri) {
@@ -202,7 +210,7 @@ std::ostream& operator<< (std::ostream& o, const S6L& v) {
    o << std::fixed << std::setprecision(3);
    for (size_t i = 0; i < v.size(); ++i)
       o << std::setw(9) << v[i] << " ";
-   o << std::setprecision(oldPrecision);
+   o << std::setprecision(static_cast<int>(oldPrecision));
    o.unsetf(std::ios::floatfield);
    return o;
 }

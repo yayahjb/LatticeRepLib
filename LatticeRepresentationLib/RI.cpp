@@ -444,15 +444,15 @@ int RI::CountZeros(const S6& s6) {
 }
 
 RI RI::operator* (const double d) const {
-   RI RI(*this);
-   RI.m_vec *= d;
-   return RI;
+   RI scaled(*this);
+   scaled.m_vec *= d;
+   return scaled;
 }
 
 RI RI::operator/ (const double d) const {
-   RI RI(*this);
-   RI.m_vec /= d;
-   return RI;
+   RI scaled(*this);
+   scaled.m_vec /= d;
+   return scaled;
 }
 
 RI operator*(const double d, const RI& ri) {
@@ -468,7 +468,7 @@ std::ostream& operator<< (std::ostream& o, const RI& v) {
    o << std::fixed << std::setprecision(3);
    for (size_t i = 0; i < v.size(); ++i)
       o << std::setw(9) << v[i] << " ";
-   o << std::setprecision(oldPrecision);
+   o << std::setprecision(static_cast<int>(oldPrecision));
    o.unsetf(std::ios::floatfield);
    return o;
 }
