@@ -24,7 +24,9 @@ endif()
 
 add_executable(PlotC3
     MAIN_PlotC3.cpp
+    HelpPlotC3.h
     PlotC3Controls.h
+    PlotC3Tests.h
 )
 
 set_target_properties(PlotC3 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)

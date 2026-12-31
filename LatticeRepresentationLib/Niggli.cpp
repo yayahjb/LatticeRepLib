@@ -123,12 +123,12 @@ const Matrix_3x3 sp1_3D(0.0, -1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, -1.0);
 // CORRECTED sp2_3D (swaps b and c):
 const Matrix_3x3 sp2_3D(-1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, -1.0, 0.0);
 
-// CORRECTED sp34a_3D (sign changes for β and γ):
+// CORRECTED sp34a_3D (sign changes for beta and gamma):
 const Matrix_3x3 sp34a_3D(-1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 1.0);
 
 const Matrix_3x3 sp34b_3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0); // This was already correct
 
-// CORRECTED sp34c_3D (sign changes for γ and ξ):
+// CORRECTED sp34c_3D (sign changes for gamma and xi):
 const Matrix_3x3 sp34c_3D(1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, -1.0);
 
 // Reduction operation matrices (these were already working correctly)
@@ -156,10 +156,10 @@ const Matrix_3x3 R12_3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, -1.0, 1.0);
 
 /*
 VERIFICATION - All matrices have det = +1:
-- sp1_3D det = +1  ✅
-- sp2_3D det = +1  ✅
-- sp34a_3D det = +1 ✅
-- sp34c_3D det = +1 ✅
+- sp1_3D det = +1  
+- sp2_3D det = +1  
+- sp34a_3D det = +1 
+- sp34c_3D det = +1 
 
 These matrices are:
 1. Mathematically correct (det = +1, preserving orientation)
@@ -1250,6 +1250,11 @@ bool Niggli::IsNiggli(const D7& d) {
 // The earlier version rejected every all-positive cell, tested g4 == g2
 // (not -g2) in the all-negative special conditions, left g6 out of
 // 2g1 + 2g5 + g6 <= 0, and had no g1 == g2 condition.
+// Dec 2026 (29th): the sign test uses delta too -- a g4, g5 or g6 within
+// delta of zero counts as zero. It compared with 0.0, so a value that should
+// be 0 but came out of a transformation as +1.0E-14 made a type II cell look
+// mixed (and rejected it), and made (+, +, 0) look like type I (and accepted
+// it). MKnorm already treats values within delta of zero as zero.
 bool Niggli::IsNiggli(const G6& v, const double delta) {
    const double g1 = v[0];
    const double g2 = v[1];
@@ -1263,9 +1268,10 @@ bool Niggli::IsNiggli(const G6& v, const double delta) {
    if (g1 > g2 + delta) return false;
    if (g2 > g3 + delta) return false;
 
-   // all positive (type I) or all zero-or-negative (type II)
-   const bool allPositive = g4 > 0.0 && g5 > 0.0 && g6 > 0.0;
-   const bool allNegative = g4 <= 0.0 && g5 <= 0.0 && g6 <= 0.0;
+   // all positive (type I) or all zero-or-negative (type II); within delta
+   // of zero counts as zero
+   const bool allPositive = g4 > delta && g5 > delta && g6 > delta;
+   const bool allNegative = g4 <= delta && g5 <= delta && g6 <= delta;
    if (!allPositive && !allNegative) return false;
 
    // main conditions
