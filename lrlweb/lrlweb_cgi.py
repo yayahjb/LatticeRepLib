@@ -90,6 +90,13 @@ def arguments(op, n, form, jobdir, jobid):
         return ["--rawprefix", jobdir + "/", "--htmlprefix", "%s/jobs/%s/" % (URL, jobid)]
     return []
 
+def options(form, n):
+    """User's command-line options: one argument per word, never a web (--) argument."""
+    text = form.get("opt_" + n, "").strip()
+    if len(text) > 500 or re.search(r"[^ -~]", text) or "--" in text:
+        raise Bad("Options must be plain text, at most 500 characters, without '--'.")
+    return text.split()
+
 def limits():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT, TIMEOUT))
@@ -129,6 +136,46 @@ def run(op, args, data, jobdir, timeout):
         print("lrlweb: %s exit status %s" % (op, status), file=sys.stderr)
         text += "\n; The program stopped with an error.\n"
     return text
+
+def compact(op, text):
+    """Display filter only: piped data is never changed."""
+    lines = [l.rstrip() for l in text.splitlines() if l.strip()]
+    kept = []
+    if op in ("CmdBgaol", "CmdFbgaol"):  # keep each input cell and its final list
+        listing, symbol = False, ""
+        for line in lines:
+            body = line.strip().lstrip(";").strip()
+            if body.startswith("Lattice symbol"):
+                symbol = body.split()[-1]
+            elif body.startswith("CELL a,b,c"):
+                kept.append("; input %s %s" % (symbol, " ".join(body.split()[2:])))
+            if body.startswith("Final List"):
+                listing = True
+            elif "BGAOL" in body:
+                listing = False
+            if listing and body.strip("-"):
+                kept.append(line)
+            elif re.search(r"(?i)\berror (occurred|:)|warning|stopped with", line):
+                kept.append(line)
+    elif op == "CmdSella":  # each input, its best fits and idealized cells
+        fits = False
+        for line in lines:
+            if line.endswith("input data"):
+                kept.append(line)
+                fits = False
+            elif "projected best fits" in line:
+                fits = True
+            elif re.search(r"<a |\.svg|(?i:error|warning|stopped with)", line) or (
+                    fits and not line.startswith(";")
+                    and not re.search(r"\sinput$", line)):
+                kept.append(line)
+    elif op == "CmdLMP3":  # the results are comments: keep matches, distances, cells
+        wanted = r"=== SUBCELL|--- Match|P3 distance|WARNING|\[REFERENCE|MOBILE|(?i:error)"
+        kept = [l for l in lines if re.search(wanted, l) and not l.startswith("; NOTE")]
+    else:
+        wanted = r"<a |\.svg|(?i:error|warning|stopped with)|^\s*;\s*(ordinals|\d+-\d+)"
+        kept = [l for l in lines if not l.lstrip().startswith(";") or re.search(wanted, l)]
+    return "\n".join(kept) or "; No result lines. Check Full output and submit again."
 
 def render(text, jobid):
     """Escape everything, then restore only links to this job's SVG files."""
@@ -186,9 +233,18 @@ def process(form, parts):
             left = deadline - time.monotonic()
             if left <= 0:
                 raise Bad("The run as a whole took too long.")
-            previous = run(op, arguments(op, n, form, jobdir, jobid), data,
+            args = arguments(op, n, form, jobdir, jobid)
+            # options go after the form values and before the web arguments
+            cut = args.index("--rawprefix") if "--rawprefix" in args else len(args)
+            previous = run(op, args[:cut] + options(form, n) + args[cut:], data,
                            jobdir, min(TIMEOUT, left))
-        parts.append((i, NAMES[op], render(previous, jobid)))
+        shown = previous
+        # requests for help, settings or tests always show everything
+        asked = re.search(r"(?im)^\s*(help\b|\?|show\b|test\b)",
+                          data + "\n" + "\n".join(form.get("opt_" + n, "").split()))
+        if op != "NoOp" and not form.get("full_" + n) and not asked:
+            shown = compact(op, previous)
+        parts.append((i, NAMES[op], render(shown, jobid)))
 
 def main():
     parts, form, error, status = [], {}, "", "200 OK"

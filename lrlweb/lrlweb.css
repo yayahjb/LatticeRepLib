@@ -20,3 +20,4 @@ img { max-width: 100%; height: auto; }
 .sep { display: block; margin: 1rem auto; }
 .busy { display: block; margin-top: 1rem; background: #fff; }
 @media (max-width: 60rem) { .win { grid-template-columns: 1fr; } }
+.opts { display: block; width: 100%; font-family: monospace; }

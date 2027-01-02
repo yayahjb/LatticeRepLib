@@ -14,19 +14,25 @@ Timeline image by Elizabeth Kincaid, Elizabeth Kincaid Watercolors.</small></p>
 <p>Lawrence C. Andrews and Herbert J. Bernstein. <a href="tutorial.html">Tutorial</a>,
 <a href="#reference">reference tables and notice</a>, <a href="https://sauc.lbl.gov/">SAUC</a>.
 Please read the notice before use.</p>
+<p><a class="popup" href="https://sauc.lbl.gov/" target="sauc" rel="noopener">Open SAUC in its own window</a></p>
+<!-- RasMol page, not ready yet. Set the address and remove the comment marks to enable.
+<p><a class="popup" href="rasmol.html" target="rasmol" rel="noopener">Open RasMol in its own window</a></p>
+-->
 <form method="post" action="/cgi-bin/lrlweb.cgi">
 <label>Number of operation windows <select name="numops"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
 <section class="win" id="win_1">
 <div><h2>01</h2>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_1" size="45">
+<label>Select an operation<select class="op" name="op_1" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -81,6 +87,8 @@ Please read the notice before use.</p>
 <label>Parts per 1000 <input type="number" name="ppk_1" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_1"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_1"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_1" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_1" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_1" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -91,13 +99,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_2"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_2" size="45">
+<label>Select an operation<select class="op" name="op_2" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -152,6 +162,8 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_2" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_2"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_2"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_2" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_2" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_2" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -162,13 +174,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_3"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_3" size="45">
+<label>Select an operation<select class="op" name="op_3" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -223,6 +237,8 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_3" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_3"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_3"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_3" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_3" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_3" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -233,13 +249,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_4"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_4" size="45">
+<label>Select an operation<select class="op" name="op_4" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -294,6 +312,8 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_4" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_4"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_4"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_4" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_4" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_4" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -304,13 +324,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_5"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_5" size="45">
+<label>Select an operation<select class="op" name="op_5" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -365,6 +387,8 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_5" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_5"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_5"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_5" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_5" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_5" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -375,13 +399,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_6"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_6" size="45">
+<label>Select an operation<select class="op" name="op_6" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -436,6 +462,8 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_6" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_6"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_6"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_6" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_6" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_6" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -446,13 +474,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_7"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_7" size="45">
+<label>Select an operation<select class="op" name="op_7" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -507,6 +537,8 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_7" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_7"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_7"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_7" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_7" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_7" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -517,13 +549,15 @@ Tool Help<div class="box help"></div>
 <label>Source of data<select name="src_8"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 <button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_8" size="45">
+<label>Select an operation<select class="op" name="op_8" size="46">
 <optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -578,12 +612,20 @@ Tool Help<div class="box help"></div>
 <label>Parts per 1000 <input type="number" name="ppk_8" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_8"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_8"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_8" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_8" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_8" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
 </div></section>
 <label>Number of operation windows <select id="numops2"></select></label>
 </form>
+<div id="help_web" hidden><p><b>Output:</b> by default only results are shown: data rows, tables, errors,
+warnings and links. Check <i>Full output</i> and submit again to see everything the program printed.
+Piping is unaffected: the next window always receives the complete output. HELP, SHOW and TEST
+always show everything.</p>
+<p><b>Command-line options:</b> words separated by spaces, with = for values (for example LENGTH=7).
+They apply to this window only, after its other settings. Text containing two hyphens is refused.</p></div>
 <div id="help_NoOp" hidden><strong>Command: Check Input</strong><br /><em><u>Purpose:</u></em> Verify input lattice types and parameters<br /><em><u>Output type:</u></em> Valid input is reported as H<sup>6</sup> unit cell a, b, c, &alpha;, &beta;, &gamma;.<br />Warnings are output for invalid inputs.<br /><em><u>Parameters:</u></em> NA<br /><hr />lrlweb Data Inputs:  There are 5 types of input lines. Except for 'END', they can be combined in any order.<br /> All these are case-insensitive. If a particular input lattice is invalid, it is rejected<br /> with a message.<br />---  RANDOM: Random (valid) unit cell;<br />---  Crystal lattice input: 'A', 'B', 'C', 'P', 'R', 'F', 'I' followed by three axis lengths and three angles (in degrees);<br />---  semicolon: lines beginning with a semicolon are treated as comments<br />---  Vector Input: g (or v or g6) for G<sup>6</sup> vectors; s (or s6) for S<sup>6</sup>, Delone/Selling scalars, C<sup>3</sup> for C<sup>3</sup> input (without parentheses<br />or commas, 'C' would be interpreted as a C-centered unit cell), u for unsorted Dirichlet 7-cells.<br />---  END: ends the data input section<br />Examples of unit cell inputs<br />P 10 20 30 90 111 90<br />G 100 400 900 0 -215.02 0<br />S6 0 -107.51 0 7.51 -400 -792.49 <br />; this is a comment<br />end</div>
 <div id="help_CmdDelone" hidden><strong>Command: compute Selling-reduced primitive cells</strong><br /><em><u>Purpose:</u></em> Perform Selling/Delone reduction on input cells<br /><em><u>Output type:</u></em> S<sup>6</sup> form of the reduced cells of input. The Delone-reduced<br />cell has only non-acute interaxial angles.<br /><em><u>Parameters:</u></em> NA<br /> <hr><strong>Command: Check Input</strong><br /><em><u>Purpose:</u></em> Verify input lattice types and parameters<br /><em><u>Output type:</u></em> Valid input is reported as H<sup>6</sup> unit cell a, b, c, &alpha;, &beta;, &gamma;.<br />Warnings are output for invalid inputs.<br /><em><u>Parameters:</u></em> NA<br /><hr />lrlweb Data Inputs:  There are 5 types of input lines. Except for 'END', they can be combined in any order.<br /> All these are case-insensitive. If a particular input lattice is invalid, it is rejected<br /> with a message.<br />---  RANDOM: Random (valid) unit cell;<br />---  Crystal lattice input: 'A', 'B', 'C', 'P', 'R', 'F', 'I' followed by three axis lengths and three angles (in degrees);<br />---  semicolon: lines beginning with a semicolon are treated as comments<br />---  Vector Input: g (or v or g6) for G6 vectors; s (or s6) for S6, Delone/Selling scalars, C3 for C3 input (without parentheses<br />or commas, 'C' would be interpreted as a C-centered unit cell), u for unsorted Dirichlet 7-cells.<br />---  END: ends the data input section<br />Examples of unit cell inputs<br />P 10 20 30 90 111 90<br />G 100 400 900 0 -215.02 0<br />S6 0 -107.51 0 7.51 -400 -792.49 <br />; this is a comment<br />end</div>
 <div id="help_CmdDists" hidden> <strong>Command: compute NCDist and CS6Dist distances</strong><br /><em><u>Purpose:</u></em> For a group of input cells, distances are reported in 3 different calculations:<br />the simple Euclidean distance, the NCDist (G<sup>6</sup>) distance, and the CS6Dist<br />(S<sup>6</sup>) distances. Distances are calculated in 2 different ways. The first<br />is the rolling calculation of pairs in the list. The second is the distance of each <br />cell from the first input cell.<br /><em><u>Output type:</u></em> The distances for each input are output on a single line, starting with a <br />semicolon so that it will be ignored by succeeding programs. The input cells are echoed<br />to the output line as primitive and H<sup>6</sup>, a, b, c &alpha;, &beta;, &gamma;, so that they <br />can be used for further input. Each output cell is followed<br />by its ordinal number, and the distance calculations list the ordinals for the<br />cells used of each calculation.<br /><em><u>Parameters:</u></em> NA<br /> <hr><strong>Command: Check Input</strong><br /><em><u>Purpose:</u></em> Verify input lattice types and parameters<br /><em><u>Output type:</u></em> Valid input is reported as H<sup>6</sup> unit cell a, b, c, &alpha;, &beta;, &gamma;.<br />Warnings are output for invalid inputs.<br /><em><u>Parameters:</u></em> NA<br /><hr />lrlweb Data Inputs:  There are 5 types of input lines. Except for 'END', they can be combined in any order.<br /> All these are case-insensitive. If a particular input lattice is invalid, it is rejected<br /> with a message.<br />---  RANDOM: Random (valid) unit cell;<br />---  Crystal lattice input: 'A', 'B', 'C', 'P', 'R', 'F', 'I' followed by three axis lengths and three angles (in degrees);<br />---  semicolon: lines beginning with a semicolon are treated as comments<br />---  Vector Input: g (or v or g6) for G6 vectors; s (or s6) for S6, Delone/Selling scalars, C3 for C3 input (without parentheses<br />or commas, 'C' would be interpreted as a C-centered unit cell), u for unsorted Dirichlet 7-cells.<br />---  END: ends the data input section<br />Examples of unit cell inputs<br />P 10 20 30 90 111 90<br />G 100 400 900 0 -215.02 0<br />S6 0 -107.51 0 7.51 -400 -792.49 <br />; this is a comment<br />end</div>
@@ -708,7 +750,10 @@ OUTPUT
   sorted by distance in bands of half the error, and stops at
   3.25 times the error. If a higher symmetry type is correct, its
   cell is usually the best starting point for refinement, but a
-  rejected type that fits nearly as well may be the correct one.</pre></div>
+  rejected type that fits nearly as well may be the correct one.
+
+Compact output (the default) shows each input cell and its final list of lattices.
+Check Full output for the complete report.</pre></div>
 <div id="help_CmdCmplx" hidden><pre>CmdCmplx -- complex cell parameters for any S6 vector
   CmdCmplx -- HELP
   Authors                : Andrews and Bernstein, 2026
@@ -1176,7 +1221,10 @@ EXAMPLE SESSION
   MODE SUPER
   P 5.0 5.0 7.0 90 90 120
   P 5.0 5.0 14.0 90 90 120
-  end</pre></div>
+  end
+
+Compact output (the default) shows each match with its distance, warnings and cells.
+Check Full output for the complete report.</pre></div>
 <div id="help_CmdSort" hidden><pre>Various sortings
   CmdSort -- HELP
   Authors                : Andrews and Bernstein, 2026
@@ -1382,7 +1430,10 @@ CONTROL KEYWORDS (enter before &#x27;end&#x27;)
 
   BLOCKSTART, BLOCKSIZE      accepted and ignored (CmdSauc writes no files)</pre></div>
 <div id="help_CmdFbgaol" hidden><pre>BGAOL, the original Fortran Bravais General Analysis of Lattices.
-Enter one cell per line and finish with end. See also the Bravais analysis (C++) command.</pre></div>
+Enter one cell per line and finish with end. See also the Bravais analysis (C++) command.
+
+Compact output (the default) shows each input cell and its final list of lattices.
+Check Full output for the complete report.</pre></div>
 <section id="reference">
 <a name="notice"><H2 align="center">NOTICE</H2></a>
 <center>

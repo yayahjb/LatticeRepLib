@@ -98,6 +98,13 @@ def arguments(op, n, form, jobdir, jobid):
         return ["--rawprefix", jobdir + "/", "--htmlprefix", "%s/jobs/%s/" % (URL, jobid)]
     return []
 
+def options(form, n):
+    """User's command-line options: one argument per word, never a web (--) argument."""
+    text = form.get("opt_" + n, "").strip()
+    if len(text) > 500 or re.search(r"[^ -~]", text) or "--" in text:
+        raise Bad("Options must be plain text, at most 500 characters, without '--'.")
+    return text.split()
+
 def limits():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT, TIMEOUT))
@@ -137,6 +144,46 @@ def run(op, args, data, jobdir, timeout):
         print("lrlweb: %s exit status %s" % (op, status), file=sys.stderr)
         text += "\n; The program stopped with an error.\n"
     return text
+
+def compact(op, text):
+    """Display filter only: piped data is never changed."""
+    lines = [l.rstrip() for l in text.splitlines() if l.strip()]
+    kept = []
+    if op in ("CmdBgaol", "CmdFbgaol"):  # keep each input cell and its final list
+        listing, symbol = False, ""
+        for line in lines:
+            body = line.strip().lstrip(";").strip()
+            if body.startswith("Lattice symbol"):
+                symbol = body.split()[-1]
+            elif body.startswith("CELL a,b,c"):
+                kept.append("; input %s %s" % (symbol, " ".join(body.split()[2:])))
+            if body.startswith("Final List"):
+                listing = True
+            elif "BGAOL" in body:
+                listing = False
+            if listing and body.strip("-"):
+                kept.append(line)
+            elif re.search(r"(?i)\berror (occurred|:)|warning|stopped with", line):
+                kept.append(line)
+    elif op == "CmdSella":  # each input, its best fits and idealized cells
+        fits = False
+        for line in lines:
+            if line.endswith("input data"):
+                kept.append(line)
+                fits = False
+            elif "projected best fits" in line:
+                fits = True
+            elif re.search(r"<a |\.svg|(?i:error|warning|stopped with)", line) or (
+                    fits and not line.startswith(";")
+                    and not re.search(r"\sinput$", line)):
+                kept.append(line)
+    elif op == "CmdLMP3":  # the results are comments: keep matches, distances, cells
+        wanted = r"=== SUBCELL|--- Match|P3 distance|WARNING|\[REFERENCE|MOBILE|(?i:error)"
+        kept = [l for l in lines if re.search(wanted, l) and not l.startswith("; NOTE")]
+    else:
+        wanted = r"<a |\.svg|(?i:error|warning|stopped with)|^\s*;\s*(ordinals|\d+-\d+)"
+        kept = [l for l in lines if not l.lstrip().startswith(";") or re.search(wanted, l)]
+    return "\n".join(kept) or "; No result lines. Check Full output and submit again."
 
 def render(text, jobid):
     """Escape everything, then restore only links to this job's SVG files."""
@@ -194,9 +241,18 @@ def process(form, parts):
             left = deadline - time.monotonic()
             if left <= 0:
                 raise Bad("The run as a whole took too long.")
-            previous = run(op, arguments(op, n, form, jobdir, jobid), data,
+            args = arguments(op, n, form, jobdir, jobid)
+            # options go after the form values and before the web arguments
+            cut = args.index("--rawprefix") if "--rawprefix" in args else len(args)
+            previous = run(op, args[:cut] + options(form, n) + args[cut:], data,
                            jobdir, min(TIMEOUT, left))
-        parts.append((i, NAMES[op], render(previous, jobid)))
+        shown = previous
+        # requests for help, settings or tests always show everything
+        asked = re.search(r"(?im)^\s*(help\b|\?|show\b|test\b)",
+                          data + "\n" + "\n".join(form.get("opt_" + n, "").split()))
+        if op != "NoOp" and not form.get("full_" + n) and not asked:
+            shown = compact(op, previous)
+        parts.append((i, NAMES[op], render(shown, jobid)))
 
 def main():
     parts, form, error, status = [], {}, "", "200 OK"
@@ -251,9 +307,11 @@ include([[[Command_Help.m4]]])dnl
 define([[[OPLIST]]],[[[<optgroup label="Information">
 <option value="NoOp">Check Input</option>
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
-<option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
 <option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
+</optgroup>
+<optgroup label="Database Search">
+<option value="CmdSauc">CmdSauc: search SAUC for similar unit cells</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -305,7 +363,7 @@ define([[[STEP]]],[[[<section class="win" id="win_$1">
 ifelse($1,1,,[[[<label>Source of data<select name="src_$1"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 ]]])<button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_$1" size="45">
+<label>Select an operation<select class="op" name="op_$1" size="46">
 OPLIST</select></label>
 <div class="io">
 <div data-op="CmdGen"><label>Number of each type <input type="number" name="ngen_$1" value="1" min="1" max="100"></label>
@@ -315,6 +373,8 @@ OPLIST</select></label>
 <label>Parts per 1000 <input type="number" name="ppk_$1" value="1" min="1" max="1000"></label></div>
 <div data-op="CmdScale"><label>Type of scaled cells <select name="scale_$1"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_$1"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
+<label>Command-line options<input class="opts" name="opt_$1" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
+<label><input type="checkbox" name="full_$1" value="1"> Full output</label>
 <label class="in">Input data<textarea name="data_$1" rows="9" maxlength="20000" spellcheck="false" placeholder="command input ... followed by end"></textarea></label>
 Tool Output<pre class="box out">Press submit to process data</pre>
 Tool Help<div class="box help"></div>
@@ -336,6 +396,10 @@ Timeline image by Elizabeth Kincaid, Elizabeth Kincaid Watercolors.</small></p>
 <p>Lawrence C. Andrews and Herbert J. Bernstein. <a href="tutorial.html">Tutorial</a>,
 <a href="#reference">reference tables and notice</a>, <a href="https://sauc.lbl.gov/">SAUC</a>.
 Please read the notice before use.</p>
+<p><a class="popup" href="https://sauc.lbl.gov/" target="sauc" rel="noopener">Open SAUC in its own window</a></p>
+<!-- RasMol page, not ready yet. Set the address and remove the comment marks to enable.
+<p><a class="popup" href="rasmol.html" target="rasmol" rel="noopener">Open RasMol in its own window</a></p>
+-->
 <form method="post" action="LW_CGIURL/lrlweb.cgi">
 <label>Number of operation windows <select name="numops"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
 STEP(1)STEP(2)STEP(3)STEP(4)STEP(5)STEP(6)STEP(7)STEP(8)<label>Number of operation windows <select id="numops2"></select></label>
@@ -369,6 +433,12 @@ define([[[lrlwebCHECKINPUT]]],[[[[[[$1]]]]]]dnl
 [[[[[[end$3]]]]]]dnl
 dnl
 )dnl
+<div id="help_web" hidden><p><b>Output:</b> by default only results are shown: data rows, tables, errors,
+warnings and links. Check <i>Full output</i> and submit again to see everything the program printed.
+Piping is unaffected: the next window always receives the complete output. [[[HELP]]], SHOW and TEST
+always show everything.</p>
+<p><b>Command-line options:</b> words separated by spaces, with = for values (for example LENGTH=7).
+They apply to this window only, after its other settings. Text containing two hyphens is refused.</p></div>
 HELP(NoOp,[[[lrlwebCHECKINPUT]]])dnl
 HELP(CmdDelone,[[[lrlweb_CmdDelone]]])dnl
 HELP(CmdDists,[[[lrlweb_CmdDists]]])dnl

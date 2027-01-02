@@ -9,7 +9,7 @@ function showWindow(win) {
   const src = win.querySelector('[name^="src_"]');
   win.querySelector(".in").hidden = !!src && src.value === "previous";
   win.querySelectorAll("[data-op]").forEach(d => { d.hidden = d.dataset.op !== op; });
-  const ids = op === "NoOp" ? ["NoOp"] : [op, "NoOp"];
+  const ids = op === "NoOp" ? ["NoOp", "web"] : [op, "web", "NoOp"];
   win.querySelector(".help").innerHTML = ids.map(id => {
     const h = document.getElementById("help_" + id);
     return h ? h.innerHTML : "";
@@ -55,3 +55,8 @@ form.addEventListener("submit", async event => {
   }
   busy(false);
 });
+
+document.querySelectorAll("a.popup").forEach(a => a.addEventListener("click", event => {
+  event.preventDefault();
+  window.open(a.href, a.target, "popup,noopener,width=1100,height=800");
+}));
