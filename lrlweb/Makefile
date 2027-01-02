@@ -10,6 +10,7 @@ HTDOCS     ?= $(WWW)/lrlweb
 CGIDIR     ?= $(WWW)/cgi-bin
 BINDIR     ?= $(BREW)/var/lrlweb/bin
 CONFDIR    ?= $(BREW)/etc/httpd/extra
+FLANG      ?= $(BREW)/bin/flang
 PYTHON     ?= $(BREW)/bin/python3
 else
 HTDOCS     ?= /var/www/html/lrlweb
@@ -18,6 +19,7 @@ BINDIR     ?= /usr/local/libexec/lrlweb
 CONFDIR    ?= /etc/httpd/conf.d
 PYTHON     ?= /usr/bin/python3
 APACHEUSER ?= apache
+FLANG      ?= $(shell command -v flang || command -v flang-new)
 endif
 
 SRC   ?= ..
@@ -26,21 +28,28 @@ CMAKE ?= cmake
 M4     = m4 -DLW_PYTHON=$(PYTHON) -DLW_HTDOCS=$(HTDOCS) -DLW_BINDIR=$(BINDIR) -DLW_CGIDIR=$(CGIDIR)
 PROGS  = CmdDists CmdSauc CmdVolume CmdSella PlotC3 PlotPolar Dirichlet Follow CmdGen \
          CmdInverse CmdPrim CmdToB4 CmdToC3 CmdToCell CmdToG6 CmdToP3 CmdToS6 CmdToS6L \
-         CmdToU CmdToV7 CmdDelone CmdNiggli CmdLMS6 CmdPath CmdPerturb CmdS6Refl CmdScale
+         CmdToU CmdToV7 CmdDelone CmdNiggli CmdLMS6 CmdPath CmdPerturb CmdS6Refl CmdScale \
+         CmdBgaol CmdFbgaol fbgaol CmdCmplx CmdSpectral CmdToRI CmdToDC CmdToD13 CmdLMP3 CmdSort CmdSuper CmdP3Asym
 
 all: lrlweb.html lrlweb.cgi lrlweb.conf
 
-lrlweb.html: lrlweb.m4 Command_Help.m4 reference.html FORCE
+lrlweb.html: lrlweb.m4 Command_Help.m4 reference.html newhelp.html FORCE
 	$(M4) lrlweb.m4 > $@
-	cat reference.html >> $@
+	cat newhelp.html reference.html >> $@
 lrlweb.cgi: lrlweb.m4 FORCE
 	$(M4) -DLW_TARGET=cgi lrlweb.m4 > $@
 	chmod 755 $@
 lrlweb.conf: lrlweb.m4 FORCE
 	$(M4) -DLW_TARGET=apache lrlweb.m4 > $@
 
+# Files for the Windows preview (no m4 there); run "make preview" and check them in.
+preview: lrlweb.html lrlweb_cgi.py
+lrlweb_cgi.py: lrlweb.m4 FORCE
+	$(M4) -DLW_TARGET=cgi lrlweb.m4 > $@
+
 programs:
-	$(CMAKE) -S $(SRC) -B $(BUILD) -DCMAKE_BUILD_TYPE=Release
+	@test -x "$(FLANG)" || { echo "flang not found; pass FLANG=/path/to/flang"; exit 1; }
+	FC=$(FLANG) $(CMAKE) -S $(SRC) -B $(BUILD) -DCMAKE_BUILD_TYPE=Release -DCMDFBGAOL_FBGAOL_EXE=$(BINDIR)/fbgaol
 	$(CMAKE) --build $(BUILD) -j 4 --target $(PROGS)
 
 check-user:

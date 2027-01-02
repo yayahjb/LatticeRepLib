@@ -4,7 +4,7 @@ DEF([[[LW_TARGET]]],[[[html]]])DEF([[[LW_PYTHON]]],[[[/var/www/cctbx_xfel/conda/
 DEF([[[LW_HTDOCS]]],[[[/var/www/lrlweb/htdocs]]])DEF([[[LW_BINDIR]]],[[[/var/www/lrlweb/bin]]])dnl
 DEF([[[LW_CGIDIR]]],[[[/var/www/lrlweb/cgi-bin]]])DEF([[[LW_URL]]],[[[/lrlweb]]])dnl
 DEF([[[LW_CGIURL]]],[[[/cgi-bin]]])dnl
-define([[[OPS]]],[[[NoOp:Check input only|CmdDists:Distances|CmdSauc:Cell search|CmdVolume:Volume|CmdSella:Sella|PlotC3:Plot C3|PlotPolar:Polar plot|Dirichlet:Dirichlet cells|Follow:Follow|CmdGen:Generate cells|CmdInverse:To inverse|CmdPrim:To primitive|CmdToB4:To B4|CmdToC3:To C3|CmdToCell:To cell|CmdToG6:To G6|CmdToP3:To P3|CmdToS6:To S6|CmdToS6L:To S6L|CmdToU:To unsorted Dirichlet|CmdToV7:To V7|CmdDelone:Delone reduce|CmdNiggli:Niggli reduce|CmdLM:Lattice matching|CmdPath:Path|CmdPerturb:Perturb|CmdS6Refl:S6 reflections|CmdScale:Scale]]])dnl
+define([[[OPS]]],[[[NoOp:Check input only|CmdDists:Distances|CmdSauc:Cell search|CmdVolume:Volume|CmdSella:Sella|PlotC3:Plot C3|PlotPolar:Polar plot|Dirichlet:Dirichlet cells|Follow:Follow|CmdGen:Generate cells|CmdInverse:To inverse|CmdPrim:To primitive|CmdToB4:To B4|CmdToC3:To C3|CmdToCell:To cell|CmdToG6:To G6|CmdToP3:To P3|CmdToS6:To S6|CmdToS6L:To S6L|CmdToU:To unsorted Dirichlet|CmdToV7:To V7|CmdDelone:Delone reduce|CmdNiggli:Niggli reduce|CmdLM:Lattice matching|CmdPath:Path|CmdPerturb:Perturb|CmdS6Refl:S6 reflections|CmdScale:Scale|CmdBgaol:Bravais analysis|CmdFbgaol:Bravais analysis, Fortran|CmdCmplx:Complex cell parameters|CmdSpectral:Spectral comparison|CmdToRI:To root invariant|CmdToDC:To DC|CmdToD13:To DC13|CmdLMP3:P3 lattice matching|CmdSort:Sort|CmdSuper:Supercells|CmdP3Asym:P3 asymmetry]]])dnl
 ifelse(LW_TARGET,[[[cgi]]],[[[dnl
 [[[#!]]]LW_PYTHON -I
 [[[# Generated from lrlweb.m4. Do not edit.]]]
@@ -13,8 +13,14 @@ ifelse(LW_TARGET,[[[cgi]]],[[[dnl
 [[[URL = "]]]LW_URL[[["]]]
 [[[OPS = "]]]OPS[[["]]]
 [[[
-import fcntl, html, json, os, re, resource, secrets, shutil, signal, subprocess
+import html, json, os, re, secrets, shutil, signal, subprocess
 import sys, tempfile, time, urllib.parse
+try:
+    import fcntl, resource
+except ImportError:  # Windows: used only by preview.py, never in production
+    fcntl = resource = None
+    if os.name != "nt":
+        raise
 
 MAX_STEPS, MAX_BODY, MAX_DATA = 8, 100000, 20000
 MAX_OUTPUT = 1000000          # bytes of text kept per step
@@ -24,7 +30,7 @@ TIMEOUT, TOTAL_TIMEOUT, SLOTS, KEEP_SECONDS = 30, 90, 4, 24 * 3600
 NAMES = dict(item.split(":", 1) for item in OPS.split("|"))
 PROGRAMS = {op: op for op in NAMES if op != "NoOp"}
 PROGRAMS["CmdLM"] = "CmdLMS6"
-GRAPHICS = {"CmdSella", "PlotC3", "PlotPolar", "Dirichlet", "Follow"}
+GRAPHICS = {"CmdSpectral", "CmdSella", "PlotC3", "PlotPolar", "Dirichlet", "Follow"}
 
 class Bad(Exception):
     pass
@@ -38,15 +44,15 @@ def send(body, status="200 OK"):
         "img-src 'self'; form-action 'self'; frame-ancestors 'none'\r\n\r\n" % status)
     sys.stdout.write(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-        '<title>LRL_Web results</title><link rel="stylesheet" href="%s/lrlweb.css">'
-        '</head><body><h1>LRL_Web results</h1><p><a href="%s/lrlweb.html">New run</a>. '
+        '<title>lrlweb results</title><link rel="stylesheet" href="%s/lrlweb.css">'
+        '</head><body><h1>lrlweb results</h1><p><a href="%s/lrlweb.html">New run</a>. '
         'Use your browser\'s Back button to edit this one.</p>%s</body></html>'
         % (URL, URL, body))
 
 def read_form():
     env = os.environ
     if env.get("REQUEST_METHOD") != "POST":
-        raise Bad("Submit the form on the LRL_Web page.")
+        raise Bad("Submit the form on the lrlweb page.")
     origin = env.get("HTTP_ORIGIN")
     if origin and urllib.parse.urlsplit(origin).netloc != env.get("HTTP_HOST"):
         raise Bad("Cross-site requests are not accepted.")
@@ -101,25 +107,32 @@ def limits():
 
 def run(op, args, data, jobdir, timeout):
     env = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "WEBIO_BLOCKSIZELIMIT": "20"}
+    exe = os.path.join(BINDIR, PROGRAMS[op])
+    if os.name == "nt":
+        env.update(PATH=os.environ.get("PATH", ""), SystemRoot=os.environ.get("SystemRoot", ""))
     with tempfile.TemporaryFile() as src, tempfile.TemporaryFile() as out:
         src.write(data.encode("ascii", "replace"))
         src.seek(0)
         try:
             proc = subprocess.Popen(
-                [os.path.join(BINDIR, PROGRAMS[op])] + args, stdin=src, stdout=out,
+                [exe] + args, stdin=src, stdout=out,
                 stderr=subprocess.DEVNULL, cwd=jobdir, env=env,
-                preexec_fn=limits, start_new_session=True)
+                preexec_fn=limits if resource else None, start_new_session=True)
         except OSError as exc:
             print("lrlweb: %s: %s" % (op, exc), file=sys.stderr)
             raise Bad("That operation is not available on this server.")
         try:
             status = proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
+            if hasattr(os, "killpg"):
+                os.killpg(proc.pid, signal.SIGKILL)
+            else:
+                proc.kill()
             proc.wait()
             raise Bad("%s took too long. Try fewer cells or points." % NAMES[op])
         out.seek(0)
         text = out.read(MAX_OUTPUT).decode("utf-8", "replace")
+    text = re.sub(r"</?pre\b[^>]*>", "", text)
     if status != 0:
         print("lrlweb: %s exit status %s" % (op, status), file=sys.stderr)
         text += "\n; The program stopped with an error.\n"
@@ -144,6 +157,8 @@ def cleanup():
             shutil.rmtree(entry.path, ignore_errors=True)
 
 def slot():
+    if fcntl is None:
+        return None
     for i in range(SLOTS):
         handle = open(os.path.join(JOBS, ".slot%d" % i), "a")
         try:
@@ -238,6 +253,7 @@ define([[[OPLIST]]],[[[<optgroup label="Information">
 <option value="CmdDists">Distances: compute NCDist and CS6Dist distances</option>
 <option value="CmdSauc">Cell Search: find similar unit cells</option>
 <option value="CmdVolume">Volume: compute volumes of listed cells</option>
+<option value="CmdCmplx">Complex cell: parameters for any S6 vector</option>
 </optgroup>
 <optgroup label="Graphical Information">
 <option value="CmdSella">Sella: apply Sella algorithm</option>
@@ -245,6 +261,7 @@ define([[[OPLIST]]],[[[<optgroup label="Information">
 <option value="PlotPolar">PlotPolar: draw polar plot of listed cells</option>
 <option value="Dirichlet">Dirichlet: draw Dirichlet cell of listed cells</option>
 <option value="Follow">Follow: draw results of following various small transitions</option>
+<option value="CmdSpectral">Spectral: compare lattices by blurred spectra</option>
 </optgroup>
 <optgroup label="Output Only">
 <option value="CmdGen">Generate cells: Generate cells of a particular type or types</option>
@@ -261,10 +278,15 @@ define([[[OPLIST]]],[[[<optgroup label="Information">
 <option value="CmdToS6L">To S6L: compute linearized S6 or Root Invariant version of cells</option>
 <option value="CmdToU">To Dirichlet (unsorted): compute unsorted Dirichlet cells (dc7unsrt)</option>
 <option value="CmdToV7">To V7: compute V7 version of cells</option>
+<option value="CmdToRI">To RI: compute root invariants</option>
+<option value="CmdToDC">To DC: compute DC (squared) form</option>
+<option value="CmdToD13">To DC13: compute 13-element Delone form</option>
 </optgroup>
 <optgroup label="Reduction">
 <option value="CmdDelone">Delone: compute Selling-reduced primitive cells</option>
 <option value="CmdNiggli">Niggli: compute Niggli-reduced primitive cells</option>
+<option value="CmdBgaol">BGAOL: Bravais General Analysis of Lattices</option>
+<option value="CmdFbgaol">BGAOL, original Fortran version</option>
 </optgroup>
 <optgroup label="Modify Input">
 <option value="CmdLM">Matching:apply Lattice Matching algorithm to listed cells</option>
@@ -272,6 +294,10 @@ define([[[OPLIST]]],[[[<optgroup label="Information">
 <option value="CmdPerturb">Perturb:compute perturbed versions of input cells</option>
 <option value="CmdS6Refl">S6Reflections:apply S6 reflections to input cells</option>
 <option value="CmdScale">Scale: rescale cells to reference cell</option>
+<option value="CmdLMP3">P3 Matching: lattice matching in P3</option>
+<option value="CmdSort">Sort: needs a SORT SEQ, SORT C3 or SORT RI line</option>
+<option value="CmdSuper">Supercells: supercells of order 2, 3 and 4</option>
+<option value="CmdP3Asym">P3Asym: inject controlled asymmetry (testing)</option>
 </optgroup>
 ]]])dnl
 define([[[STEP]]],[[[<section class="win" id="win_$1">
@@ -279,7 +305,7 @@ define([[[STEP]]],[[[<section class="win" id="win_$1">
 ifelse($1,1,,[[[<label>Source of data<select name="src_$1"><option value="previous">use output from above</option><option value="own">use new input</option></select></label>
 ]]])<button type="submit">Submit all data</button>
 <img class="busy" src="images/progress_small.gif" alt="Running" hidden></div>
-<label>Select an operation<select class="op" name="op_$1" size="34">
+<label>Select an operation<select class="op" name="op_$1" size="45">
 OPLIST</select></label>
 <div class="io">
 <div data-op="CmdGen"><label>Number of each type <input type="number" name="ngen_$1" value="1" min="1" max="100"></label>
@@ -298,7 +324,7 @@ ifelse($1,8,,[[[<img class="sep" id="sep_$1" src="images/sep5.svg" alt="">
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LRL_Web</title><link rel="stylesheet" href="lrlweb.css"><script src="lrlweb.js" defer></script></head><body>
+<title>lrlweb</title><link rel="stylesheet" href="lrlweb.css"><script src="lrlweb.js" defer></script></head><body>
 <header class="art">
 <img class="tl" src="images/leftcorner.gif" alt=""><img class="dragon" src="images/dragon1a.gif" alt="Sleeping dragon"><img class="tr" src="images/rightcorner.gif" alt="">
 <img class="bl" src="images/leftbottomcorner.gif" alt=""><img class="br" src="images/rightbottomcorner.gif" alt="">
@@ -306,7 +332,7 @@ ifelse($1,8,,[[[<img class="sep" id="sep_$1" src="images/sep5.svg" alt="">
 <p><small>Celtic knots by Susan Jones Davis. Sleeping Dragon line art by Gordon Dylan Johnson,
 <a href="https://openclipart.org/detail/226147/sleeping-dragon-line-art">openclipart.org</a>.
 Timeline image by Elizabeth Kincaid, Elizabeth Kincaid Watercolors.</small></p>
-<h1>LRL_Web: Lattice Representation Library tools</h1>
+<h1>lrlweb: Lattice Representation Library tools</h1>
 <p>Lawrence C. Andrews and Herbert J. Bernstein. <a href="tutorial.html">Tutorial</a>,
 <a href="#reference">reference tables and notice</a>, <a href="https://sauc.lbl.gov/">SAUC</a>.
 Please read the notice before use.</p>
@@ -316,14 +342,14 @@ STEP(1)STEP(2)STEP(3)STEP(4)STEP(5)STEP(6)STEP(7)STEP(8)<label>Number of operati
 </form>
 define([[[HELP]]],[[[<div id="help_$1" hidden>indir([[[$2]]],,<br />,)</div>
 ]]])dnl
-define([[[LRLWEBCHECKINPUT]]],[[[[[[$1]]]]]]dnl
+define([[[lrlwebCHECKINPUT]]],[[[[[[$1]]]]]]dnl
 [[[[[[<strong>Command: Check Input</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> Verify input lattice types and parameters$2]]]]]]dnl
 [[[[[[<em><u>Output type:</u></em> Valid input is reported as H<sup>6</sup> unit cell a, b, c, &alpha;, &beta;, &gamma;.$2]]]]]]dnl
 [[[[[[Warnings are output for invalid inputs.$2]]]]]]dnl
 [[[[[[<em><u>Parameters:</u></em> NA$2]]]]]]dnl
 [[[[[[<hr />]]]]]]dnl
-[[[[[[LRL_Web Data Inputs:  There are 5 types of input lines.]]]]]]dnl
+[[[[[[lrlweb Data Inputs:  There are 5 types of input lines.]]]]]]dnl
 [[[[[[ Except for 'END', they can be combined in any order.$2]]]]]]dnl
 [[[[[[ All these are case-insensitive. If a particular input lattice is invalid, it is rejected<br /> with a message.$2]]]]]]dnl
 [[[[[[---  RANDOM: Random (valid) unit cell;$2]]]]]]dnl
@@ -343,32 +369,32 @@ define([[[LRLWEBCHECKINPUT]]],[[[[[[$1]]]]]]dnl
 [[[[[[end$3]]]]]]dnl
 dnl
 )dnl
-HELP(NoOp,[[[LRLWEBCHECKINPUT]]])dnl
-HELP(CmdDelone,[[[LRLWEB_CmdDelone]]])dnl
-HELP(CmdDists,[[[LRLWEB_CmdDists]]])dnl
-HELP(CmdGen,[[[LRLWEB_CmdGen]]])dnl
-HELP(CmdInverse,[[[LRLWEB_CmdInverse]]])dnl
-HELP(CmdLM,[[[LRLWEB_CmdLM]]])dnl
-HELP(CmdNiggli,[[[LRLWEB_CmdNiggli]]])dnl
-HELP(CmdPath,[[[LRLWEB_CmdPath]]])dnl
-HELP(CmdPerturb,[[[LRLWEB_CmdPerturb]]])dnl
-HELP(CmdPrim,[[[LRLWEB_CmdPrim]]])dnl
-HELP(CmdS6Refl,[[[LRLWEB_CmdS6Refl]]])dnl
-HELP(CmdSauc,[[[LRLWEB_CmdSauc]]])dnl
-HELP(CmdScale,[[[LRLWEB_CmdScale]]])dnl
-HELP(CmdSella,[[[LRLWEB_CmdSella]]])dnl
-HELP(CmdToB4,[[[LRLWEB_CmdToB4]]])dnl
-HELP(CmdToC3,[[[LRLWEB_CmdToC3]]])dnl
-HELP(CmdToCell,[[[LRLWEB_CmdToCell]]])dnl
-HELP(CmdToG6,[[[LRLWEB_CmdToG6]]])dnl
-HELP(CmdToP3,[[[LRLWEB_CmdToP3]]])dnl
-HELP(CmdToS6,[[[LRLWEB_CmdToS6]]])dnl
-HELP(CmdToS6L,[[[LRLWEB_CmdToS6L]]])dnl
-HELP(CmdToU,[[[LRLWEB_CmdToU]]])dnl
-HELP(CmdToV7,[[[LRLWEB_CmdToV7]]])dnl
-HELP(CmdVolume,[[[LRLWEB_CmdVolume]]])dnl
-HELP(Dirichlet,[[[LRLWEB_Dirichlet]]])dnl
-HELP(Follow,[[[LRLWEB_Follow]]])dnl
-HELP(PlotC3,[[[LRLWEB_PlotC3]]])dnl
-HELP(PlotPolar,[[[LRLWEB_PlotPolar]]])dnl
+HELP(NoOp,[[[lrlwebCHECKINPUT]]])dnl
+HELP(CmdDelone,[[[lrlweb_CmdDelone]]])dnl
+HELP(CmdDists,[[[lrlweb_CmdDists]]])dnl
+HELP(CmdGen,[[[lrlweb_CmdGen]]])dnl
+HELP(CmdInverse,[[[lrlweb_CmdInverse]]])dnl
+HELP(CmdLM,[[[lrlweb_CmdLM]]])dnl
+HELP(CmdNiggli,[[[lrlweb_CmdNiggli]]])dnl
+HELP(CmdPath,[[[lrlweb_CmdPath]]])dnl
+HELP(CmdPerturb,[[[lrlweb_CmdPerturb]]])dnl
+HELP(CmdPrim,[[[lrlweb_CmdPrim]]])dnl
+HELP(CmdS6Refl,[[[lrlweb_CmdS6Refl]]])dnl
+HELP(CmdScale,[[[lrlweb_CmdScale]]])dnl
+HELP(CmdSella,[[[lrlweb_CmdSella]]])dnl
+HELP(CmdToB4,[[[lrlweb_CmdToB4]]])dnl
+HELP(CmdToC3,[[[lrlweb_CmdToC3]]])dnl
+HELP(CmdToCell,[[[lrlweb_CmdToCell]]])dnl
+HELP(CmdToG6,[[[lrlweb_CmdToG6]]])dnl
+HELP(CmdToP3,[[[lrlweb_CmdToP3]]])dnl
+HELP(CmdToRI,[[[lrlweb_CmdToRI]]])dnl
+HELP(CmdToS6,[[[lrlweb_CmdToS6]]])dnl
+HELP(CmdToS6L,[[[lrlweb_CmdToS6L]]])dnl
+HELP(CmdToU,[[[lrlweb_CmdToU]]])dnl
+HELP(CmdToV7,[[[lrlweb_CmdToV7]]])dnl
+HELP(CmdVolume,[[[lrlweb_CmdVolume]]])dnl
+HELP(Dirichlet,[[[lrlweb_Dirichlet]]])dnl
+HELP(Follow,[[[lrlweb_Follow]]])dnl
+HELP(PlotC3,[[[lrlweb_PlotC3]]])dnl
+HELP(PlotPolar,[[[lrlweb_PlotPolar]]])dnl
 ]]])dnl

@@ -1,11 +1,11 @@
 # lrlweb
 
-Put this directory next to a clone of LatticeRepLib (or pass SRC=/path/to/LatticeRepLib).
+This directory lives in the LatticeRepLib repo (otherwise pass SRC=/path/to/LatticeRepLib).
 Both machines serve http://HOST/lrlweb/lrlweb.html and /cgi-bin/lrlweb.cgi.
 
 ## MacBook Pro (user mode)
 
-    brew install httpd cmake python
+    brew install httpd cmake python flang
     make programs
     make install
 
@@ -27,3 +27,20 @@ plus `semanage` if SELinux is on. Serve the site over HTTPS, as for SAUC.
 
 SAUC's DEPLOYED_VERSION and shebang suggest viper may use an Apache from the cctbx_xfel
 conda environment. If so, pass that server's CONFDIR, APACHEUSER and PYTHON to make.
+
+## Fortran
+
+FBGAOL is built with flang. On CentOS install a flang package if your release has one,
+or pass `FLANG=/path/to/flang` to `make programs`.
+
+## Windows preview (Visual Studio)
+
+No Apache, m4 or WSL needed, only Python 3.
+
+1. Build the solution in Visual Studio (Release, x64).
+2. In a terminal in the `lrlweb` folder: `py preview.py`
+3. Open http://127.0.0.1:8080/lrlweb/lrlweb.html
+
+The newest `.exe` of each name under the repo is used; `--bin DIR` searches elsewhere.
+This is for previewing on your own machine only. It has no run limits beyond a timeout.
+After editing `lrlweb.m4`, run `make preview` on a Mac or Linux and commit the results.

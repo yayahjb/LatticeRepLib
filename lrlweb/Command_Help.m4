@@ -1,11 +1,11 @@
 dnl These are the help files for the various commands
-dnl each one is a macro LRLWEB_commandnane($1,$2,$3)
+dnl each one is a macro lrlweb_commandnane($1,$2,$3)
 dnl $1 is the prefix, usually <font size=-1>
 dnl $2 is the line break, usually <br>
 dnl $3 is the epilog, usually </font>a
 dnl Command:  CmdDelone
 dnl -------------------
-define([[[LRLWEB_CmdDelone]]],[[[[[[$1]]]]]]dnl
+define([[[lrlweb_CmdDelone]]],[[[[[[$1]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute Selling-reduced primitive cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -45,7 +45,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdDists
 dnl -------------------
-define([[[LRLWEB_CmdDists]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdDists]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute NCDist and CS6Dist distances</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -103,7 +103,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdGen
 dnl -------------------
-define([[[LRLWEB_CmdGen]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdGen]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[Generate cells of a particular type or types</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -184,7 +184,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdInverse
 dnl -------------------
-define([[[LRLWEB_CmdInverse]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdInverse]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[Make Inverse</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em>Generate reciprocal cells$2]]]]]]dnl
@@ -226,7 +226,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdLM
 dnl -------------------
-define([[[LRLWEB_CmdLM]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdLM]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[apply Lattice Matching algorithm to listed cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -287,7 +287,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdNiggli
 dnl -------------------
-define([[[LRLWEB_CmdNiggli]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdNiggli]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute Niggli-reduced primitive cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -328,7 +328,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdPath
 dnl -------------------
-define([[[LRLWEB_CmdPath]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdPath]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute path between pairs of cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -373,7 +373,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdPerturb
 dnl -------------------
-define([[[LRLWEB_CmdPerturb]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdPerturb]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute perturbed versions of input cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -433,7 +433,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdPrim
 dnl -------------------
-define([[[LRLWEB_CmdPrim]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdPrim]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[convert input cells to primitive</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em>]]]]]]dnl
@@ -476,7 +476,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdS6Refl
 dnl -------------------
-define([[[LRLWEB_CmdS6Refl]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdS6Refl]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[apply S6 reflections to input cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -552,7 +552,7 @@ dnl
 )dnl -----------------------------------------------------
 dnl Command:  CmdSauc
 dnl -------------------
-define([[[LRLWEB_CmdSauc]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdSauc]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[SAUC search for alternate matching  unit cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u> ]]]]]]dnl
@@ -599,7 +599,7 @@ dnl
 )dnl -----------------------------------------------------
 dnl Command:  CmdScale
 dnl -------------------
-define([[[LRLWEB_CmdScale]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdScale]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[Scale unit cells data to single size</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em>$2]]]]]]dnl
@@ -628,7 +628,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdSella
 dnl -------------------
-define([[[LRLWEB_CmdSella]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdSella]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[apply Sella algorithm</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -688,7 +688,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToB4
 dnl -------------------
-define([[[LRLWEB_CmdToB4]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToB4]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute Bravais tetrahedron (B4)</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -737,7 +737,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToC3
 dnl -------------------
-define([[[LRLWEB_CmdToC3]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToC3]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute complex cell presentation (C</strong><strong><sup>3</sup></strong><strong>)</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -783,7 +783,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToCell
 dnl -------------------
-define([[[LRLWEB_CmdToCell]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToCell]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute H<sup>6</sup> side-angle cells (a, b, c, &alpha;, &beta;, ]]]]]]dnl
 [[[[[[&gamma;)</strong>$2]]]]]]dnl
@@ -825,7 +825,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToG6
 dnl -------------------
-define([[[LRLWEB_CmdToG6]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToG6]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: compute G</strong><strong><sup>6</sup></strong><strong> version of ]]]]]]dnl
 [[[[[[cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> convert to G<sup>6</sup> ]]]]]]dnl
@@ -862,7 +862,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToP3
 dnl -------------------
-define([[[LRLWEB_CmdToP3]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToP3]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: compute polar coordinate presentation (P<sup>3</sup>)</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em>presents input cells as P<sup>3</sup>$2 ]]]]]]dnl
 [[[[[[<em><u>Output type:</u></em> the P<sup>3</sup>  ]]]]]]dnl
@@ -904,7 +904,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToRI
 dnl -------------------
-define([[[LRLWEB_CmdToRI]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToRI]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong><strong>Command: compute RI (Root Invariant) version of cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> convert to RI representation (note that lattice centering is not removed)$2]]]]]]dnl
 [[[[[[<em><u>Output type:</u></em> the RI ]]]]]]dnl
@@ -973,7 +973,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToS6
 dnl -------------------
-define([[[LRLWEB_CmdToS6]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToS6]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: compute S<sup>6</sup> version of cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> convert to S<sup>6</sup> ]]]]]]dnl
 [[[[[[representation (note that lattice centering is not removed)$2]]]]]]dnl
@@ -1009,7 +1009,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToS6L
 dnl -------------------
-define([[[LRLWEB_CmdToS6L]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToS6L]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute linearized S</strong><strong><sup>6</sup></strong><strong> or ]]]]]]dnl
 [[[[[[Root Invariant version of cells</strong>$2]]]]]]dnl
@@ -1064,7 +1064,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToU
 dnl -------------------
-define([[[LRLWEB_CmdToU]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToU]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: compute unsorted Dirichlet cells (dc7unsrt)</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
 [[[[[[convert to the 7 parameter form related to the Dirichlet$2]]]]]]dnl
@@ -1103,7 +1103,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdToV7
 dnl -------------------
-define([[[LRLWEB_CmdToV7]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdToV7]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: compute V<sup>7</sup> version of cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> convert to ]]]]]]dnl
 [[[[[[the 7 parameter vector of Andrews, Bernstein, Pelletier, 1980.$2]]]]]]dnl
@@ -1147,7 +1147,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  CmdVolume
 dnl -------------------
-define([[[LRLWEB_CmdVolume]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_CmdVolume]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[compute volumes of listed cells</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -1187,7 +1187,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  Dirichlet
 dnl -------------------
-define([[[LRLWEB_Dirichlet]]],[[[[[[$1]]]]]]dnl
+define([[[lrlweb_Dirichlet]]],[[[[[[$1]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[Dirichlet</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -1229,7 +1229,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  Follow
 dnl -------------------
-define([[[LRLWEB_Follow]]],[[[[[[$1]]]]]]dnl
+define([[[lrlweb_Follow]]],[[[[[[$1]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[Follow</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
@@ -1310,7 +1310,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  PlotC3
 dnl -------------------
-define([[[LRLWEB_PlotC3]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_PlotC3]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[PlotC3</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> Graphical output of ]]]]]]dnl
@@ -1357,7 +1357,7 @@ dnl
 )dnl--------------------------------------------------
 dnl Command:  PlotPolar
 dnl -------------------
-define([[[LRLWEB_PlotPolar]]],[[[[[[$1 ]]]]]]dnl
+define([[[lrlweb_PlotPolar]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[PlotPolar</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em> ]]]]]]dnl
