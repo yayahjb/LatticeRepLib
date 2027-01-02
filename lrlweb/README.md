@@ -28,6 +28,24 @@ plus `semanage` if SELinux is on. Serve the site over HTTPS, as for SAUC.
 SAUC's DEPLOYED_VERSION and shebang suggest viper may use an Apache from the cctbx_xfel
 conda environment. If so, pass that server's CONFDIR, APACHEUSER and PYTHON to make.
 
+## Visit counter
+
+Installed by default; `COUNTER=no` leaves it out (and removes it). The count is kept in
+`COUNTDIR`, outside the web tree, and survives reinstalling. One address counts at most once
+an hour, and other web sites cannot add visits from their visitors' browsers. A determined
+person using many addresses could still inflate it, as with any public counter. Behind a
+reverse proxy all visitors share one address. Addresses are kept only as keyed hashes, with
+the key replaced daily. The preview has no counter.
+
+## HTTPS
+
+In the HTTPS virtual host (not here, because it applies to the whole host name) set
+
+    Header always set Strict-Transport-Security "max-age=31536000"
+
+and redirect HTTP to HTTPS. `ServerTokens Prod`, `ServerSignature Off` and
+`TraceEnable Off` are also worth setting server-wide.
+
 ## Fortran
 
 FBGAOL is built with flang. On CentOS install a flang package if your release has one,

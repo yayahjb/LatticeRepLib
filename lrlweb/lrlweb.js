@@ -56,6 +56,16 @@ form.addEventListener("submit", async event => {
   busy(false);
 });
 
+// Visit counter: stays hidden where the server has none.
+fetch(new URL("lrlcount.cgi", form.action), { method: "POST" })
+  .then(r => (r.ok ? r.json() : Promise.reject()))
+  .then(visits => {
+    const line = document.getElementById("hits");
+    line.textContent = "Visits: " + Number(visits.count) + " since " + visits.since + ".";
+    line.hidden = false;
+  })
+  .catch(() => {});
+
 document.querySelectorAll("a.popup").forEach(a => a.addEventListener("click", event => {
   event.preventDefault();
   window.open(a.href, a.target, "popup,noopener,width=1100,height=800");

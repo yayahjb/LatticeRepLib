@@ -18,6 +18,7 @@ MAX_STEPS, MAX_BODY, MAX_DATA = 8, 100000, 20000
 MAX_OUTPUT = 1000000          # bytes of text kept per step
 MAX_FILE = 20 * 1024 * 1024   # largest file a program may write
 TIMEOUT, TOTAL_TIMEOUT, SLOTS, KEEP_SECONDS = 30, 90, 4, 24 * 3600
+MAX_JOBS, MAX_JOB_BYTES = 2000, 2 * 1024 ** 3   # oldest jobs go first
 
 NAMES = dict(item.split(":", 1) for item in OPS.split("|"))
 PROGRAMS = {op: op for op in NAMES if op != "NoOp"}
@@ -33,7 +34,7 @@ def send(body, status="200 OK"):
         "X-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\n"
         "Referrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\n"
         "Content-Security-Policy: default-src 'none'; style-src 'self'; "
-        "img-src 'self'; form-action 'self'; frame-ancestors 'none'\r\n\r\n" % status)
+        "img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\n\r\n" % status)
     sys.stdout.write(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<title>lrlweb results</title><link rel="stylesheet" href="%s/lrlweb.css">'
@@ -82,7 +83,7 @@ def arguments(op, n, form, jobdir, jobid):
     if op == "CmdPerturb":
         return [number(form, "npert_" + n, 20, 1000), number(form, "ppk_" + n, 1, 1000)]
     if op == "CmdScale":
-        return [choice(form, "scale_" + n, ["S6", "G6", "V7"])]
+        return [choice(form, "scale_" + n, ["S6", "V"])]
     if op == "CmdToS6L":
         kind = choice(form, "s6l_" + n, ["S6L", "RI", "both"])
         return [] if kind == "both" else [kind]
@@ -188,12 +189,28 @@ def render(text, jobid):
     return re.sub(sauc, r'<a href="\1" rel="noreferrer">Search SAUC for this cell</a>', text)
 
 def cleanup():
-    now = time.time()
+    """Remove expired jobs, then the oldest ones until under the disk limits."""
+    now, jobs = time.time(), []
     for entry in os.scandir(JOBS):
-        if (entry.is_dir(follow_symlinks=False)
-                and re.fullmatch(r"[0-9a-f]{32}", entry.name)
-                and now - entry.stat().st_mtime > KEEP_SECONDS):
-            shutil.rmtree(entry.path, ignore_errors=True)
+        try:
+            if not (entry.is_dir(follow_symlinks=False)
+                    and re.fullmatch(r"[0-9a-f]{32}", entry.name)):
+                continue
+            age = entry.stat().st_mtime
+            if now - age > KEEP_SECONDS:
+                shutil.rmtree(entry.path, ignore_errors=True)
+                continue
+            with os.scandir(entry.path) as files:
+                size = sum(f.stat(follow_symlinks=False).st_size for f in files)
+            jobs.append((age, size, entry.path))
+        except OSError:  # removed by another request meanwhile
+            pass
+    jobs.sort()
+    total = sum(job[1] for job in jobs)
+    while jobs and (len(jobs) >= MAX_JOBS or total >= MAX_JOB_BYTES):
+        _, size, path = jobs.pop(0)
+        shutil.rmtree(path, ignore_errors=True)
+        total -= size
 
 def slot():
     if fcntl is None:

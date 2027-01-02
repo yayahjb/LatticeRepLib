@@ -603,8 +603,8 @@ define([[[lrlweb_CmdScale]]],[[[[[[$1 ]]]]]]dnl
 [[[[[[<strong>Command: ]]]]]]dnl
 [[[[[[Scale unit cells data to single size</strong>$2]]]]]]dnl
 [[[[[[<em><u>Purpose:</u></em>$2]]]]]]dnl
-[[[[[[<em><u>Output type:</u></em> Chosen vector type (one of S6, V7, DC7u, RI (root invariant))$2 ]]]]]]dnl
-[[[[[[<em><u>Parameters:</u></em> Vector type to scale and output(S6)$2]]]]]]dnl
+[[[[[[<em><u>Output type:</u></em> S6 vectors, or cells when scaling by volume$2 ]]]]]]dnl
+[[[[[[<em><u>Parameters:</u></em> Scale by S6 (default) or by volume (V)$2]]]]]]dnl
 [[[[[[<hr />]]]]]]dnl
 [[[[[[lrlweb Data Inputs:  There are 5 types of input lines.]]]]]]dnl
 [[[[[[ Except for 'END', they can be combined in any order.$2]]]]]]dnl

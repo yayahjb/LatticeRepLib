@@ -5,7 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css",
          ".js": "text/javascript", ".svg": "image/svg+xml",
-         ".gif": "image/gif", ".jpg": "image/jpeg"}
+         ".gif": "image/gif", ".jpg": "image/jpeg",
+         ".txt": "text/plain; charset=utf-8"}
 
 def find_programs(root, names):
     """Newest build of each program under root."""
@@ -42,6 +43,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
+        if ctype == "image/svg+xml":  # same rule as the Apache config
+            self.send_header("Content-Security-Policy",
+                             "default-src 'none'; style-src 'unsafe-inline'; sandbox")
         self.end_headers()
         self.wfile.write(body)
 

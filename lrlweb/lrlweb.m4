@@ -3,7 +3,7 @@ define([[[DEF]]],[[[ifdef([[[$1]]],,[[[define([[[$1]]],[[[$2]]])]]])]]])dnl
 DEF([[[LW_TARGET]]],[[[html]]])DEF([[[LW_PYTHON]]],[[[/var/www/cctbx_xfel/conda/envs/httpd/bin/python3]]])dnl
 DEF([[[LW_HTDOCS]]],[[[/var/www/lrlweb/htdocs]]])DEF([[[LW_BINDIR]]],[[[/var/www/lrlweb/bin]]])dnl
 DEF([[[LW_CGIDIR]]],[[[/var/www/lrlweb/cgi-bin]]])DEF([[[LW_URL]]],[[[/lrlweb]]])dnl
-DEF([[[LW_CGIURL]]],[[[/cgi-bin]]])dnl
+DEF([[[LW_CGIURL]]],[[[/cgi-bin]]])DEF([[[LW_COUNTDIR]]],[[[/var/lib/lrlweb]]])dnl
 define([[[OPS]]],[[[NoOp:Check input only|CmdDists:Distances|CmdSauc:Cell search|CmdVolume:Volume|CmdSella:Sella|PlotC3:Plot C3|PlotPolar:Polar plot|Dirichlet:Dirichlet cells|Follow:Follow|CmdGen:Generate cells|CmdInverse:To inverse|CmdPrim:To primitive|CmdToB4:To B4|CmdToC3:To C3|CmdToCell:To cell|CmdToG6:To G6|CmdToP3:To P3|CmdToS6:To S6|CmdToS6L:To S6L|CmdToU:To unsorted Dirichlet|CmdToV7:To V7|CmdDelone:Delone reduce|CmdNiggli:Niggli reduce|CmdLM:Lattice matching|CmdPath:Path|CmdPerturb:Perturb|CmdS6Refl:S6 reflections|CmdScale:Scale|CmdBgaol:Bravais analysis|CmdFbgaol:Bravais analysis, Fortran|CmdCmplx:Complex cell parameters|CmdSpectral:Spectral comparison|CmdToRI:To root invariant|CmdToDC:To DC|CmdToD13:To DC13|CmdLMP3:P3 lattice matching|CmdSort:Sort|CmdSuper:Supercells|CmdP3Asym:P3 asymmetry]]])dnl
 ifelse(LW_TARGET,[[[cgi]]],[[[dnl
 [[[#!]]]LW_PYTHON -I
@@ -26,6 +26,7 @@ MAX_STEPS, MAX_BODY, MAX_DATA = 8, 100000, 20000
 MAX_OUTPUT = 1000000          # bytes of text kept per step
 MAX_FILE = 20 * 1024 * 1024   # largest file a program may write
 TIMEOUT, TOTAL_TIMEOUT, SLOTS, KEEP_SECONDS = 30, 90, 4, 24 * 3600
+MAX_JOBS, MAX_JOB_BYTES = 2000, 2 * 1024 ** 3   # oldest jobs go first
 
 NAMES = dict(item.split(":", 1) for item in OPS.split("|"))
 PROGRAMS = {op: op for op in NAMES if op != "NoOp"}
@@ -41,7 +42,7 @@ def send(body, status="200 OK"):
         "X-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\n"
         "Referrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\n"
         "Content-Security-Policy: default-src 'none'; style-src 'self'; "
-        "img-src 'self'; form-action 'self'; frame-ancestors 'none'\r\n\r\n" % status)
+        "img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\n\r\n" % status)
     sys.stdout.write(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<title>lrlweb results</title><link rel="stylesheet" href="%s/lrlweb.css">'
@@ -90,7 +91,7 @@ def arguments(op, n, form, jobdir, jobid):
     if op == "CmdPerturb":
         return [number(form, "npert_" + n, 20, 1000), number(form, "ppk_" + n, 1, 1000)]
     if op == "CmdScale":
-        return [choice(form, "scale_" + n, ["S6", "G6", "V7"])]
+        return [choice(form, "scale_" + n, ["S6", "V"])]
     if op == "CmdToS6L":
         kind = choice(form, "s6l_" + n, ["S6L", "RI", "both"])
         return [] if kind == "both" else [kind]
@@ -196,12 +197,28 @@ def render(text, jobid):
     return re.sub(sauc, r'<a href="\1" rel="noreferrer">Search SAUC for this cell</a>', text)
 
 def cleanup():
-    now = time.time()
+    """Remove expired jobs, then the oldest ones until under the disk limits."""
+    now, jobs = time.time(), []
     for entry in os.scandir(JOBS):
-        if (entry.is_dir(follow_symlinks=False)
-                and re.fullmatch(r"[0-9a-f]{32}", entry.name)
-                and now - entry.stat().st_mtime > KEEP_SECONDS):
-            shutil.rmtree(entry.path, ignore_errors=True)
+        try:
+            if not (entry.is_dir(follow_symlinks=False)
+                    and re.fullmatch(r"[0-9a-f]{32}", entry.name)):
+                continue
+            age = entry.stat().st_mtime
+            if now - age > KEEP_SECONDS:
+                shutil.rmtree(entry.path, ignore_errors=True)
+                continue
+            with os.scandir(entry.path) as files:
+                size = sum(f.stat(follow_symlinks=False).st_size for f in files)
+            jobs.append((age, size, entry.path))
+        except OSError:  # removed by another request meanwhile
+            pass
+    jobs.sort()
+    total = sum(job[1] for job in jobs)
+    while jobs and (len(jobs) >= MAX_JOBS or total >= MAX_JOB_BYTES):
+        _, size, path = jobs.pop(0)
+        shutil.rmtree(path, ignore_errors=True)
+        total -= size
 
 def slot():
     if fcntl is None:
@@ -277,6 +294,68 @@ def main():
 if __name__ == "__main__":
     main()
 ]]]
+]]],LW_TARGET,[[[count]]],[[[dnl
+[[[#!]]]LW_PYTHON -I
+[[[# Generated from lrlweb.m4. Do not edit.]]]
+[[[COUNTDIR = "]]]LW_COUNTDIR[[["]]]
+[[[
+"""Visit counter. Nothing sent by the visitor is read or stored."""
+import fcntl, hashlib, json, os, secrets, sys, time, urllib.parse
+
+WINDOW = 3600       # one address counts at most once in this many seconds
+MAX_SEEN = 10000    # bound on the file size; no counting while it is full
+
+def reply(status, value):
+    sys.stdout.write(
+        "Status: %s\r\nContent-Type: application/json\r\n"
+        "X-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\n\r\n" % status)
+    json.dump(value, sys.stdout)
+
+def load(path, today):
+    try:
+        with open(path) as f:
+            state = json.load(f)  # a damaged file is an error, never a reset
+    except FileNotFoundError:
+        state = {"count": 0, "since": today, "day": "", "salt": "", "seen": {}}
+    if state["day"] != today:  # new key daily, so old entries cannot be linked
+        state.update(day=today, salt=secrets.token_hex(16), seen={})
+    return state
+
+def count(address):
+    os.umask(0o077)
+    path = os.path.join(COUNTDIR, "count.json")
+    now = int(time.time())
+    with open(os.path.join(COUNTDIR, "lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = load(path, time.strftime("%Y-%m-%d", time.gmtime(now)))
+        seen = {k: t for k, t in state["seen"].items() if now - t < WINDOW}
+        key = hashlib.sha256((state["salt"] + address).encode()).hexdigest()
+        if key not in seen and len(seen) < MAX_SEEN:
+            seen[key] = now
+            state["count"] += 1
+        state["seen"] = seen
+        with open(path + ".new", "w") as f:
+            json.dump(state, f)
+        os.replace(path + ".new", path)
+    return {"count": state["count"], "since": state["since"]}
+
+def main():
+    env = os.environ
+    origin = env.get("HTTP_ORIGIN", "")
+    if env.get("REQUEST_METHOD") != "POST":
+        return reply("405 Method Not Allowed", {})
+    # browsers always send Origin with POST, so other sites cannot add visits
+    if not origin or urllib.parse.urlsplit(origin).netloc != env.get("HTTP_HOST"):
+        return reply("403 Forbidden", {})
+    try:
+        reply("200 OK", count(env.get("REMOTE_ADDR", "")))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print("lrlcount: %r" % exc, file=sys.stderr)
+        reply("500 Internal Server Error", {})
+
+if __name__ == "__main__":
+    main()
+]]]
 ]]],LW_TARGET,[[[apache]]],[[[dnl
 [[[# Generated from lrlweb.m4. Needs mod_alias, mod_headers, mod_cgi or mod_cgid.]]]
 <Directory "LW_HTDOCS">
@@ -285,7 +364,9 @@ if __name__ == "__main__":
     Require all granted
     Header always set X-Content-Type-Options nosniff
     Header always set X-Frame-Options DENY
-    Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set Referrer-Policy same-origin
+    Header always set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 </Directory>
 <Directory "LW_HTDOCS/jobs">
     Options None
@@ -300,6 +381,10 @@ if __name__ == "__main__":
     <Files "lrlweb.cgi">
         Require all granted
         LimitRequestBody 100000
+    </Files>
+    <Files "lrlcount.cgi">
+        Require all granted
+        LimitRequestBody 1000
     </Files>
 </Directory>
 ]]],[[[dnl
@@ -371,7 +456,7 @@ OPLIST</select></label>
 <div data-op="CmdPath"><label>Number of steps in the path <input type="number" name="npath_$1" value="20" min="1" max="1000"></label></div>
 <div data-op="CmdPerturb"><label>Number of perturbations <input type="number" name="npert_$1" value="20" min="1" max="1000"></label>
 <label>Parts per 1000 <input type="number" name="ppk_$1" value="1" min="1" max="1000"></label></div>
-<div data-op="CmdScale"><label>Type of scaled cells <select name="scale_$1"><option>S6</option><option>V7</option><option>DC7u</option><option>RI</option></select></label></div>
+<div data-op="CmdScale"><label>Type of scaled cells <select name="scale_$1"><option value="S6">S6</option><option value="V">Volume</option></select></label></div>
 <div data-op="CmdToS6L"><label>Type of linearized S6 <select name="s6l_$1"><option>S6L</option><option>RI</option><option>both</option></select></label></div>
 <label>Command-line options<input class="opts" name="opt_$1" maxlength="500" spellcheck="false" placeholder="for example SHOW or LENGTH=7"></label>
 <label><input type="checkbox" name="full_$1" value="1"> Full output</label>
